@@ -1,0 +1,120 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package pck_model;
+
+import javax.swing.table.DefaultTableModel;
+import java.sql.*;
+import pck_connection.DbConnection;
+
+/**
+ *
+ * @author dieca
+ */
+public class Prestamo {
+
+    private DefaultTableModel dtm;
+    private static final String BORROW_ALL
+            = "SELECT s.id_solicitud, s.folio, p.nombre AS producto, d.cantidad, "
+            + "       s.estado, s.prioridad, s.fecha_solicitud AS fecha_creacion "
+            + "FROM solicitud s "
+            + "JOIN detalle d   ON d.id_solicitud = s.id_solicitud "
+            + "JOIN producto p  ON p.id_producto  = d.id_producto "
+            + "ORDER BY s.fecha_solicitud DESC, s.id_solicitud DESC";
+
+    private static final String BORROW_FOR_TECH
+            = "SELECT s.id_solicitud, s.folio, p.nombre AS producto, d.cantidad, "
+            + "       s.estado, s.prioridad, s.fecha_solicitud AS fecha_creacion "
+            + "FROM solicitud s "
+            + "JOIN detalle d   ON d.id_solicitud = s.id_solicitud "
+            + "JOIN producto p  ON p.id_producto  = d.id_producto "
+            + "WHERE s.id_usuario = ? "
+            + "ORDER BY s.fecha_solicitud DESC, s.id_solicitud DESC";
+
+    private DefaultTableModel setTitulosDashboard() {
+        dtm = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        dtm.addColumn("Id de Solicitud");
+        dtm.addColumn("Folio");
+        dtm.addColumn("Nombre del Producto");
+        dtm.addColumn("Cantidad Solicitada");
+        dtm.addColumn("Estado");
+        dtm.addColumn("Prioridad");
+        dtm.addColumn("Fecha de solicitado");
+
+        return dtm;
+    }
+
+    public DefaultTableModel construirTablaDashboard(int idUsuario, int idRol) {
+        Object[] row = new Object[7];
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            this.setTitulosDashboard();
+            cnx = DbConnection.getConnection();
+            if (idRol == 1 || idRol == 2) {
+                ps = cnx.prepareStatement(BORROW_ALL);
+                rs = ps.executeQuery();
+                while (rs.next()) {
+                    row[0] = rs.getInt(1);
+                    row[1] = rs.getString(2);
+                    row[2] = rs.getString(3);
+                    row[3] = rs.getInt(4);
+                    row[4] = rs.getString(5);
+                    row[5] = rs.getString(6);
+                    row[6] = rs.getDate(7);
+                    dtm.addRow(row);
+                }
+            } else {
+                ps = cnx.prepareStatement(BORROW_FOR_TECH);
+                ps.setInt(1, idUsuario);
+                rs = ps.executeQuery();
+                while (rs.next()) {
+                    row[0] = rs.getInt(1);
+                    row[1] = rs.getString(2);
+                    row[2] = rs.getString(3);
+                    row[3] = rs.getInt(4);
+                    row[4] = rs.getString(5);
+                    row[5] = rs.getString(6);
+                    row[6] = rs.getDate(7);
+                    dtm.addRow(row);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return dtm;
+
+    }
+
+}

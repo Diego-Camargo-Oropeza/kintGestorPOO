@@ -7,6 +7,7 @@ package pck_GUIs;
 import java.awt.Color;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
+import pck_model.Usuario;
 
 /**
  *
@@ -14,8 +15,8 @@ import javax.swing.JOptionPane;
  */
 public class Login extends javax.swing.JFrame {
 
-    int mouseinX, mouseinY;
-    Rescalar escalar = new Rescalar();
+    private int mouseinX, mouseinY;
+    private Rescalar escalar = new Rescalar();
 
     /**
      * Creates new form login
@@ -31,11 +32,19 @@ public class Login extends javax.swing.JFrame {
                 escalar.escalarLabel(imgLogin, "/pck_img/imgLogin.png");
             }
         });
-        
+
         tf_pass.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { sync(); }
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { sync(); }
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { sync(); }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                sync();
+            }
+
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                sync();
+            }
+
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                sync();
+            }
 
             private void sync() {
                 if (cb_showPassword.isSelected()) {
@@ -44,7 +53,6 @@ public class Login extends javax.swing.JFrame {
             }
         });
 
-        // 2) Re-escala si los labels cambian de tamaño
         java.awt.event.ComponentAdapter resizeListener = new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
@@ -413,7 +421,7 @@ public class Login extends javax.swing.JFrame {
     private void cb_showPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cb_showPasswordActionPerformed
         if (cb_showPassword.isSelected()) {
             tf_showPass.setVisible(true);
-            tf_showPass.setText(new String(tf_pass.getPassword())); 
+            tf_showPass.setText(new String(tf_pass.getPassword()));
         } else {
             tf_showPass.setVisible(false);
         }
@@ -422,47 +430,43 @@ public class Login extends javax.swing.JFrame {
     private void tf_showPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tf_showPassActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_tf_showPassActionPerformed
-    
+
     private void loggear() {
         String correo = tf_user.getText().trim();
         char[] passChars = tf_pass.getPassword();
-        if (correo.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese su correo.", "Validación", JOptionPane.WARNING_MESSAGE);
+
+        if (correo.isEmpty() || correo.equals("Ingrese su nombre de usuario")) {
+            JOptionPane.showMessageDialog(this, "Ingrese su correo", "Validación", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (passChars.length == 0) {
+
+        String plainPass = new String(passChars);
+        if (passChars.length == 0 || plainPass.equals("********************")) {
             JOptionPane.showMessageDialog(this, "Ingrese su contraseña.", "Validación", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
+        Usuario usuario = new Usuario();
         try {
-            pck_dao.UsuarioDAO dao = new pck_dao.UsuarioDAO();
-            pck_model.Usuario u = dao.findByCorreo(correo);
-
-            if (u == null) {
-                JOptionPane.showMessageDialog(this, "Usuario no encontrado o inactivo.", "Login", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            String passIngresado = new String(passChars);
-            String hashIngresado = pck_security.HashUtil.sha256Hex(passIngresado);
-
-            if (hashIngresado.equalsIgnoreCase(u.getContrasenaHash())) {
-                pck_service.Session.login(u); //se guarda en "sesion" el usuario
-                JOptionPane.showMessageDialog(this, "Bienvenido, " + u.getNombre() + ".", "Éxito al iniciar sesión", JOptionPane.INFORMATION_MESSAGE);
-                new pck_GUIs.DashboardView().setVisible(true);
+            String nombreUsuario = usuario.validarLogin(correo, plainPass);
+            int idUsuario = usuario.getIdUsuario(correo);
+            if (nombreUsuario != null) {
+                // user y pass correctos
+                JOptionPane.showMessageDialog(this, "Bienvenido, " + nombreUsuario + ".", "Éxito al iniciar sesión", JOptionPane.INFORMATION_MESSAGE);
+                new DashboardView(nombreUsuario, idUsuario).setVisible(true);
                 this.dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Contraseña incorrecta.", "Login", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Correo o contraseña incorrectos, o usuario inactivo.", "Login", JOptionPane.ERROR_MESSAGE);
                 tf_pass.setText("");
-                tf_pass.requestFocusInWindow();
+                tf_pass.requestFocus();
             }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "No se pudo validar en la BD.\nDetalle: " + ex.getMessage(),
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Error inesperado al validar.\nDetalle: " + e.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
         } finally {
-            java.util.Arrays.fill(passChars, '\0'); //borra el pass de la memoria
+            java.util.Arrays.fill(passChars, '\0');
         }
     }
 

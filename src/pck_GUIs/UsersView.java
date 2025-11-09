@@ -7,21 +7,6 @@ import java.time.LocalDate;
 import java.util.List;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableColumnModel;
-import pck_customComponents.AccionesEditor;
-import pck_customComponents.AccionesHandler;
-import pck_customComponents.AccionesRenderer;
-import pck_dao.CategoriaDAO;
-import pck_dao.PrestamoDAO;
-import pck_dao.ProductoDAO;
-import pck_model.Categoria;
-import pck_model.PrestamoRow;
-import pck_model.ProductoRow;
-import pck_model.Usuario;
-import pck_service.Session;
 
 /**
  *
@@ -31,8 +16,6 @@ public class UsersView extends javax.swing.JFrame {
 
     private int mouseinX, mouseinY;
     private Rescalar escalar = new Rescalar();
-    private Usuario u = Session.get();
-    private String nombreUsuario = u.getNombre();
     private LocalDate currentDate = LocalDate.now();
 
     /**
@@ -40,6 +23,7 @@ public class UsersView extends javax.swing.JFrame {
      */
     public UsersView() {
         initComponents();
+        this.btn_reportes.setVisible(false);
         setLocationRelativeTo(null);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -389,35 +373,25 @@ public class UsersView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView().setVisible(true);
+        new DashboardView("", 1).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView().setVisible(true);
+        new InventoryView("", 1).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -459,9 +433,7 @@ public class UsersView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        System.out.println(nombreUsuario);
-        cargarTablaUsuarios();
+
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_crearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_crearActionPerformed
@@ -480,191 +452,6 @@ public class UsersView extends javax.swing.JFrame {
             return;
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
-
-    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
-    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
-    private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
-        for (int id : idsPermitidos) {
-            if (idRol == id) {
-                return true;
-            }
-        }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
-        return false;
-    }
-
-// ---- Cargar tabla de usuarios ----
-    private void cargarTablaUsuarios() {
-        try {
-            pck_dao.UsuarioDAO dao = new pck_dao.UsuarioDAO();
-            java.util.List<pck_model.Usuario> rows = dao.findAll();
-
-            DefaultTableModel model = construirModeloUsuarios(rows);
-            jtable_usuarios.setModel(model);
-
-            instalarColumnaAccionesUsuarios();  // acciones (editar/eliminar)
-            formatearTablaUsuarios();
-
-            if (rows == null || rows.isEmpty()) {
-                mostrarEstadoVacioUsuarios(model);
-                return;
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo cargar la tabla de usuarios.\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-// ---- Modelo de datos ----
-    private DefaultTableModel construirModeloUsuarios(List<pck_model.Usuario> rows) {
-        String[] cols = {"ID", "Rol", "Nombre", "Correo", "Tarea", "F. Nacimiento", "Activo", "Acciones"};
-
-        DefaultTableModel model = new DefaultTableModel(cols, 0) {
-            @Override
-            public boolean isCellEditable(int r, int c) {
-                return c == 7;
-            } // solo "Acciones"
-
-            @Override
-            public Class<?> getColumnClass(int columnIndex) {
-                switch (columnIndex) {
-                    case 0:
-                        return Integer.class; // ID
-                    case 6:
-                        return String.class;  // Activo "Sí/No"
-                    default:
-                        return String.class;
-                }
-            }
-        };
-
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        if (rows != null) {
-            for (pck_model.Usuario us : rows) {
-                String fNac = (us.getFechaNacimiento() == null) ? "" : sdf.format(us.getFechaNacimiento());
-                model.addRow(new Object[]{
-                    us.getIdUsuario(),
-                    s(us.getRolNombre()),
-                    s(us.getNombre()),
-                    s(us.getCorreo()),
-                    s(us.getTarea()),
-                    fNac,
-                    us.isActivo() ? "Sí" : "No",
-                    null // Acciones
-                });
-            }
-        }
-        return model;
-    }
-
-// ---- Formato visual ----
-    private void formatearTablaUsuarios() {
-        jtable_usuarios.setAutoCreateRowSorter(true);
-        jtable_usuarios.setRowHeight(22);
-        jtable_usuarios.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-
-        TableColumnModel cm = jtable_usuarios.getColumnModel();
-        if (cm.getColumnCount() >= 8) {
-            cm.getColumn(0).setPreferredWidth(40);   // ID
-            cm.getColumn(1).setPreferredWidth(100);  // Rol
-            cm.getColumn(2).setPreferredWidth(150);  // Nombre
-            cm.getColumn(3).setPreferredWidth(200);  // Correo
-            cm.getColumn(4).setPreferredWidth(120);  // Tarea
-            cm.getColumn(5).setPreferredWidth(110);  // F. Nac
-            cm.getColumn(6).setPreferredWidth(60);   // Activo
-            cm.getColumn(7).setPreferredWidth(120);  // Acciones
-        }
-    }
-
-// ---- Estado vacío ----
-    private void mostrarEstadoVacioUsuarios(DefaultTableModel model) {
-        model.setRowCount(0);
-        model.addRow(new Object[]{"—", "—", "No hay usuarios registrados.", "—", "—", "—", "—"});
-        jtable_usuarios.setModel(model);
-        jtable_usuarios.setAutoCreateRowSorter(false);
-        jtable_usuarios.setRowSelectionAllowed(false);
-        jtable_usuarios.setEnabled(false);
-
-        DefaultTableCellRenderer gray = new DefaultTableCellRenderer();
-        gray.setForeground(new Color(120, 120, 120));
-        gray.setFont(jtable_usuarios.getFont().deriveFont(Font.ITALIC));
-        jtable_usuarios.getColumnModel().getColumn(2).setCellRenderer(gray);
-    }
-
-    private void instalarColumnaAccionesUsuarios() {
-        int accionesIdx = jtable_usuarios.getColumnModel().getColumnIndex("Acciones");
-
-        jtable_usuarios.getColumnModel().getColumn(accionesIdx).setCellRenderer(new AccionesRenderer());
-        jtable_usuarios.getColumnModel().getColumn(accionesIdx).setCellEditor(
-                new AccionesEditor(
-                        jtable_usuarios,
-                        0,
-                        new AccionesHandler() {
-                    @Override
-                    public void editar(int id, int modelRow) {
-                        onEditarUsuario(id, modelRow);
-                    }
-
-                    @Override
-                    public void eliminar(int id, int modelRow) {
-                        onEliminarUsuario(id, modelRow);
-                    }
-
-                    @Override
-                    public void solicitar(int id, int modelRow) {
-                    }
-                },
-                        false // ocultar solicitar
-                )
-        );
-    }
-
-    private void onEditarUsuario(int idUsuario, int modelRow) {
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        new EditUserView(idUsuario).setVisible(true);
-        this.dispose();
-        JOptionPane.showMessageDialog(this, "Editar usuario ID: " + idUsuario);
-    }
-
-    private void onEliminarUsuario(int idUsuario, int modelRow) {
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        int res = JOptionPane.showConfirmDialog(this,
-                "¿Seguro que deseas eliminar el usuario ID " + idUsuario + "?",
-                "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
-
-        if (res != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        pck_dao.UsuarioDAO dao = new pck_dao.UsuarioDAO();
-        boolean ok = dao.deleteHard(idUsuario);
-        if (ok) {
-            ((DefaultTableModel) jtable_usuarios.getModel()).removeRow(modelRow);
-            JOptionPane.showMessageDialog(this, "Usuario eliminado.");
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo eliminar. Verifica relaciones (p. ej. préstamos).",
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    // ---- null safety ----
-    private String s(String s) {
-        return s == null ? "" : s;
-    }
 
     /**
      * @param args the command line arguments

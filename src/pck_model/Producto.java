@@ -1,226 +1,520 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package pck_model;
 
-import java.util.Date;
-import java.util.Objects;
-import static pck_model.TipoProducto.MATERIAL;
+import javax.swing.table.DefaultTableModel;
+import java.sql.*;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import pck_connection.DbConnection;
 
+/**
+ *
+ * @author dieca
+ */
 public class Producto {
 
-    private int idProducto;
+    private static final int UMBRAL_BAJO_STOCK = 2;
+    private DefaultTableModel dtm;
+    private static final String SELECT_JOIN_TIPO
+            = "SELECT p.id_producto, p.sku, p.nombre, p.descripcion, p.tipo, p.marca, "
+            + "       p.id_categoria, COALESCE(c.nombre,'') AS categoria_nombre, "
+            + "       p.u_medida, p.codigo_barras, p.stock, p.ubicacion, p.activo, "
+            + "       p.fecha_creacion, p.fecha_edicion "
+            + "FROM producto p "
+            + "LEFT JOIN categoria c ON c.id_categoria = p.id_categoria ";
 
-    // --- Atributos del producto
-    private String sku;
-    private String nombre;
-    private String descripcion;
-    private TipoProducto tipo;              
-    private String marca;
+    private String INSERT = "INSERT INTO producto "
+            + "(sku, nombre, descripcion, tipo, marca, id_categoria, u_medida, "
+            + " codigo_barras, stock, ubicacion, activo, fecha_creacion) "
+            + "VALUES (?,?,?,?,?,?,?,?,?,?,?,NOW())";
 
-    // --- Categoría 
-    private int idCategoria;                
-    private String categoriaNombre;         
+    private final String GET_CATEGORIAS = "SELECT nombre FROM categoria";
 
-    // --- Inventario
-    private String uMedida;
-    private String codigoBarras;
-    private int stock;
-    private String ubicacion;
+    private String SELECT_BY;
 
-    // --- Estado y auditoría
-    private boolean activo;
-    private Date fechaCreacion;
-    private Date fechaEdicion;
+    public int insertarProducto(String sku, String nombre, String descripcion, String tipo, String marca, String categoria, String u_medida, String codigo_barras, int stock,
+            String ubicacion, Boolean activo) {
 
-    public Producto() {
-        this(0, null, null, null, MATERIAL, null, 0, null, null, null, 0, null, false, null, null);
-    }
-
-    public Producto(String sku, String nombre, TipoProducto tipo, int idCategoria) {
-        this.sku = sku;
-        this.nombre = nombre;
-        this.tipo = tipo;
-        this.idCategoria = idCategoria;
-        this.activo = true;
-        this.stock = 0;
-    }
-
-    public Producto(int idProducto, String sku, String nombre, String descripcion, TipoProducto tipo,
-            String marca, int idCategoria, String categoriaNombre, String uMedida,
-            String codigoBarras, int stock, String ubicacion, boolean activo,
-            Date fechaCreacion, Date fechaEdicion) {
-        this.idProducto = idProducto;
-        this.sku = sku;
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-        this.tipo = tipo;
-        this.marca = marca;
-        this.idCategoria = idCategoria;
-        this.categoriaNombre = categoriaNombre;
-        this.uMedida = uMedida;
-        this.codigoBarras = codigoBarras;
-        setStock(stock);
-        this.ubicacion = ubicacion;
-        this.activo = activo;
-        this.fechaCreacion = fechaCreacion;
-        this.fechaEdicion = fechaEdicion;
-    }
-
-    public int getIdProducto() {
-        return idProducto;
-    }
-
-    public String getSku() {
-        return sku;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public TipoProducto getTipo() {
-        return tipo;
-    }
-
-    public String getMarca() {
-        return marca;
-    }
-
-    public int getIdCategoria() {
-        return idCategoria;
-    }
-
-    public String getCategoriaNombre() {
-        return categoriaNombre;
-    }
-
-    public String getuMedida() {
-        return uMedida;
-    }
-
-    public String getCodigoBarras() {
-        return codigoBarras;
-    }
-
-    public int getStock() {
-        return stock;
-    }
-
-    public String getUbicacion() {
-        return ubicacion;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public Date getFechaCreacion() {
-        return fechaCreacion;
-    }
-
-    public Date getFechaEdicion() {
-        return fechaEdicion;
-    }
-
-    public void setIdProducto(int idProducto) {
-        this.idProducto = idProducto;
-    }
-
-    public void setSku(String sku) {
-        this.sku = sku;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public void setTipo(TipoProducto tipo) {
-        this.tipo = tipo;
-    }
-
-    public void setMarca(String marca) {
-        this.marca = marca;
-    }
-
-    public void setIdCategoria(int idCategoria) {
-        this.idCategoria = idCategoria;
-    }
-
-    public void setCategoriaNombre(String categoriaNombre) {
-        this.categoriaNombre = categoriaNombre;
-    }
-
-    public void setuMedida(String uMedida) {
-        this.uMedida = uMedida;
-    }
-
-    public void setCodigoBarras(String codigoBarras) {
-        this.codigoBarras = codigoBarras;
-    }
-
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
-
-    public void setUbicacion(String ubicacion) {
-        this.ubicacion = ubicacion;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public void setFechaCreacion(Date fechaCreacion) {
-        this.fechaCreacion = fechaCreacion;
-    }
-
-    public void setFechaEdicion(Date fechaEdicion) {
-        this.fechaEdicion = fechaEdicion;
-    }
-
-    public boolean isAgotado() {
-        return stock <= 0;
-    }
-
-    public boolean isBajoStock(int umbral) {
-        return stock > 0 && stock <= Math.max(0, umbral);
-    }
-
-    public boolean isTipo(TipoProducto tipo) {
-        return this.tipo == tipo;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
+        String getIdCategoria = "SELECT id_categoria FROM categoria WHERE nombre = ?";
+        
+        int id_categoria = 0;
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
+        int res = 0;
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(getIdCategoria);
+            ps.setString(1, categoria);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                id_categoria = rs.getInt("id_categoria");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
         }
-        if (!(o instanceof Producto)) {
-            return false;
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(INSERT);
+
+            ps.setString(1, sku);
+            ps.setString(2, nombre);
+            ps.setString(3, descripcion);
+            ps.setString(4, tipo);
+            ps.setString(5, marca);
+            ps.setInt(6, id_categoria);
+            ps.setString(7, u_medida);
+            ps.setString(8, codigo_barras);
+            ps.setInt(9, stock);
+            ps.setString(10, ubicacion);
+            ps.setBoolean(11, activo);
+
+            res = ps.executeUpdate();
+
+        } catch (SQLIntegrityConstraintViolationException e) {
+            JOptionPane.showMessageDialog(null, "SKU o código de barras duplicado, rectifique", "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
-        Producto that = (Producto) o;
-        // Si ya tiene ID en BD, comparamos por ID; si no, por SKU (asumiendo único)
-        if (this.idProducto > 0 && that.idProducto > 0) {
-            return this.idProducto == that.idProducto;
-        }
-        return Objects.equals(this.sku, that.sku);
+
+        return res;
+
     }
 
-    @Override
-    public int hashCode() {
-        return (idProducto > 0) ? Integer.hashCode(idProducto) : Objects.hashCode(sku);
+    public ArrayList<String> getCategorias() {
+
+        ArrayList<String> categorias = new ArrayList<String>();
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(GET_CATEGORIAS);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                categorias.add(rs.getString("nombre"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return categorias;
+
     }
 
-    @Override
-    public String toString() {
-        // Útil si lo usas directo en combos/tablas
-        return nombre != null ? nombre : ("Producto #" + idProducto);
+    public int getCuentaGlobal(int op) {
+        final String COUNT_ALL = "SELECT COUNT(*) FROM producto";
+        final String COUNT_LOW = "SELECT COUNT(*) FROM producto WHERE stock>0 AND stock<=?";
+        final String COUNT_UNAVAILABLE = "SELECT COUNT(*) FROM producto WHERE stock <=0";
+
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        switch (op) {
+            case 1 -> {
+                try {
+                    cnx = DbConnection.getConnection();
+                    ps = cnx.prepareStatement(COUNT_ALL);
+                    rs = ps.executeQuery();
+                    return rs.next() ? rs.getInt(1) : 0;
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                } finally {
+                    try {
+                        if (rs != null) {
+                            rs.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                    try {
+                        if (ps != null) {
+                            ps.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                    try {
+                        if (cnx != null) {
+                            cnx.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+            case 2 -> {
+                try {
+                    cnx = DbConnection.getConnection();
+                    ps = cnx.prepareStatement(COUNT_LOW);
+                    ps.setInt(1, UMBRAL_BAJO_STOCK);
+                    rs = ps.executeQuery();
+                    return rs.next() ? rs.getInt(1) : 0;
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                } finally {
+                    try {
+                        if (rs != null) {
+                            rs.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                    try {
+                        if (ps != null) {
+                            ps.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                    try {
+                        if (cnx != null) {
+                            cnx.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+            case 3 -> {
+                try {
+                    cnx = DbConnection.getConnection();
+                    ps = cnx.prepareStatement(COUNT_UNAVAILABLE);
+                    rs = ps.executeQuery();
+                    return rs.next() ? rs.getInt(1) : 0;
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                } finally {
+                    try {
+                        if (rs != null) {
+                            rs.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                    try {
+                        if (ps != null) {
+                            ps.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                    try {
+                        if (cnx != null) {
+                            cnx.close();
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+            default -> {
+                JOptionPane.showMessageDialog(null, "Por alguna razón se triggereó el default -_-", "Encontraste un bug", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+        return Integer.MAX_VALUE;
+
+    }
+
+    public DefaultTableModel setTitulosForInventario() {
+        dtm = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        dtm.addColumn("ID");
+        dtm.addColumn("SKU");
+        dtm.addColumn("Barcode");
+        dtm.addColumn("Nombre");
+        dtm.addColumn("Tipo");
+        dtm.addColumn("Marca");
+        dtm.addColumn("Categoria");
+        dtm.addColumn("Stock");
+        dtm.addColumn("Ubicación");
+
+        return dtm;
+    }
+
+    public DefaultTableModel construirTablaForInventario() {
+        Object[] row = new Object[9];
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            this.setTitulosForInventario();
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(SELECT_JOIN_TIPO);
+            rs = ps.executeQuery();
+
+            while (rs.next()) {
+                //ID
+                row[0] = rs.getInt(1);
+                //SKU
+                row[1] = rs.getString(2);
+                //CODIGO DE BARRAS
+                row[2] = rs.getString(10);
+                //NOMBRE
+                row[3] = rs.getString(3);
+                //TIPO
+                row[4] = rs.getString(5);
+                //MARCA
+                row[5] = rs.getString(6);
+                //CATEGORIA
+                row[6] = rs.getString(8);
+                //STOCK
+                row[7] = rs.getInt(11);
+                //UBICACION
+                row[8] = rs.getString(12);
+                dtm.addRow(row);
+
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return dtm;
+    }
+
+    public DefaultTableModel ordenarPorCriterio(int criterio, String parametro) {
+        Object[] row = new Object[9];
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        if (criterio == 0) {
+            SELECT_BY = SELECT_JOIN_TIPO + " WHERE p.id_producto = ?";
+        } else if (criterio == 1) {
+            SELECT_BY = SELECT_JOIN_TIPO + " WHERE p.nombre "
+                    + " LIKE '" + parametro + "%'";
+
+        } else if (criterio == 2) {
+            SELECT_BY = SELECT_JOIN_TIPO + " WHERE p.sku = ?";
+        } else {
+            SELECT_BY = SELECT_JOIN_TIPO;
+        }
+
+        try {
+            this.setTitulosForInventario();
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(SELECT_BY);
+
+            switch (criterio) {
+                case 0 -> {
+                    ps.setInt(1, Integer.parseInt(parametro));
+                }
+
+                case 2 -> {
+                    ps.setString(1, parametro);
+                }
+            }
+
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                //ID
+                row[0] = rs.getInt(1);
+                //SKU
+                row[1] = rs.getString(2);
+                //CODIGO DE BARRAS
+                row[2] = rs.getString(10);
+                //NOMBRE
+                row[3] = rs.getString(3);
+                //TIPO
+                row[4] = rs.getString(5);
+                //MARCA
+                row[5] = rs.getString(6);
+                //CATEGORIA
+                row[6] = rs.getString(8);
+                //STOCK
+                row[7] = rs.getInt(11);
+                //UBICACION
+                row[8] = rs.getString(12);
+                dtm.addRow(row);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return dtm;
+
+    }
+
+    public DefaultTableModel ordenarPorTipo(int criterio) {
+
+        String buildStatement = "";
+        Object[] row = new Object[9];
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        switch (criterio) {
+            case 1 -> {
+                buildStatement = " WHERE p.tipo = 'MATERIAL'";
+            }
+            case 2 -> {
+                buildStatement = " WHERE p.tipo = 'HERRAMIENTA'";
+            }
+            case 3 -> {
+                buildStatement = " WHERE p.tipo = 'DISPOSITIVO'";
+            }
+        }
+
+        SELECT_BY = SELECT_JOIN_TIPO + buildStatement;
+
+        try {
+            if (criterio == 0) {
+                SELECT_BY = SELECT_JOIN_TIPO;
+            }
+            this.setTitulosForInventario();
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(SELECT_BY);
+
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                //ID
+                row[0] = rs.getInt(1);
+                //SKU
+                row[1] = rs.getString(2);
+                //CODIGO DE BARRAS
+                row[2] = rs.getString(10);
+                //NOMBRE
+                row[3] = rs.getString(3);
+                //TIPO
+                row[4] = rs.getString(5);
+                //MARCA
+                row[5] = rs.getString(6);
+                //CATEGORIA
+                row[6] = rs.getString(8);
+                //STOCK
+                row[7] = rs.getInt(11);
+                //UBICACION
+                row[8] = rs.getString(12);
+                dtm.addRow(row);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return dtm;
+
     }
 
 }

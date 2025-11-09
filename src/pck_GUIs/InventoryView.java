@@ -1,28 +1,11 @@
 package pck_GUIs;
 
 import java.awt.Color;
-import static java.awt.Color.WHITE;
-import java.awt.Component;
-import java.awt.Font;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.Date;
-import java.util.List;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableColumnModel;
-import pck_customComponents.AccionesEditor;
-import pck_customComponents.AccionesHandler;
-import pck_customComponents.AccionesRenderer;
-import pck_dao.ProductoDAO;
-import pck_model.ProductoRow;
+import pck_model.Producto;
 import pck_model.Usuario;
-import pck_service.Session;
 
 /**
  *
@@ -30,22 +13,25 @@ import pck_service.Session;
  */
 public class InventoryView extends javax.swing.JFrame {
 
-    private static final int UMBRAL_BAJO_STOCK = 1;
-    int mouseinX, mouseinY;
-    Rescalar escalar = new Rescalar();
-    Usuario u = Session.get();
-    String nombreUsuario = u.getNombre();
-    String tarea = u.getTarea();
-    String correo = u.getCorreo();
-    String rol = u.getRolNombre();
-    int id = u.getIdUsuario();
-    LocalDate currentDate = LocalDate.now();
+    private int mouseinX, mouseinY;
+    private Rescalar escalar = new Rescalar();
+    private String nombre;
+    private Producto producto;
+    private int idUsuario;
+    private int idRol;
+    private Usuario usuario;
 
     /**
      * Creates new form login
      */
-    public InventoryView() {
+    public InventoryView(String nombre, int idUsuario) {
         initComponents();
+        producto = new Producto();
+        usuario = new Usuario();
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
+        this.btn_reportes.setVisible(false);
         setLocationRelativeTo(null);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -67,9 +53,12 @@ public class InventoryView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
-
+        
+        lbl_nameholder.setText(nombre);
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
-
+        ocultarBotonesSegunRol();
+        construirTablaProductos();
+        construirTarjetaCuenta();
     }
 
     /**
@@ -116,8 +105,16 @@ public class InventoryView extends javax.swing.JFrame {
         jLabel7 = new javax.swing.JLabel();
         cb_filtroTipo = new javax.swing.JComboBox<>();
         jLabel8 = new javax.swing.JLabel();
+        pan_filtroPorTipo1 = new pck_customComponents.RoundedPanel();
+        jLabel9 = new javax.swing.JLabel();
+        cb_filtroTipo1 = new javax.swing.JComboBox<>();
+        jLabel10 = new javax.swing.JLabel();
         btn_nuevaCategoria = new pck_customComponents.CustomButton();
         btn_nuevoProducto = new pck_customComponents.CustomButton();
+        roundedPanel1 = new pck_customComponents.RoundedPanel();
+        btn_buscar = new pck_customComponents.CustomButton();
+        cb_parameterChooser = new javax.swing.JComboBox<>();
+        tf_busqueda = new pck_customComponents.RoundedTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("KINT - Dashboard");
@@ -330,6 +327,11 @@ public class InventoryView extends javax.swing.JFrame {
         pan_bg.add(jSeparator1, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 103, 1420, 10));
 
         lbl_nameholder.setFont(new java.awt.Font("Nirmala UI", 1, 18)); // NOI18N
+        lbl_nameholder.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                lbl_nameholderMouseEntered(evt);
+            }
+        });
         pan_bg.add(lbl_nameholder, new org.netbeans.lib.awtextra.AbsoluteConstraints(1010, 40, 80, 40));
 
         lbl_userSVG.setToolTipText("Ver perfil");
@@ -423,6 +425,7 @@ public class InventoryView extends javax.swing.JFrame {
 
         pan_bg.add(pan_resumen, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 160, 400, 190));
 
+        jtable_productos.setAutoCreateRowSorter(true);
         jtable_productos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null},
@@ -473,6 +476,47 @@ public class InventoryView extends javax.swing.JFrame {
         jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel8.setText("Elija que tipo de productos quiere ver:");
 
+        jLabel9.setFont(new java.awt.Font("Nirmala UI", 1, 16)); // NOI18N
+        jLabel9.setForeground(new java.awt.Color(26, 26, 26));
+        jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel9.setText("Filtro de tabla por tipo de producto");
+
+        cb_filtroTipo1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "TODOS", "MATERIAL", "HERRAMIENTA", "DISPOSITIVO" }));
+        cb_filtroTipo1.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        cb_filtroTipo1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cb_filtroTipo1ActionPerformed(evt);
+            }
+        });
+
+        jLabel10.setFont(new java.awt.Font("Nirmala UI", 0, 14)); // NOI18N
+        jLabel10.setForeground(new java.awt.Color(26, 26, 26));
+        jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel10.setText("Elija que tipo de productos quiere ver:");
+
+        javax.swing.GroupLayout pan_filtroPorTipo1Layout = new javax.swing.GroupLayout(pan_filtroPorTipo1);
+        pan_filtroPorTipo1.setLayout(pan_filtroPorTipo1Layout);
+        pan_filtroPorTipo1Layout.setHorizontalGroup(
+            pan_filtroPorTipo1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jLabel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pan_filtroPorTipo1Layout.createSequentialGroup()
+                .addContainerGap(141, Short.MAX_VALUE)
+                .addComponent(cb_filtroTipo1, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(129, 129, 129))
+        );
+        pan_filtroPorTipo1Layout.setVerticalGroup(
+            pan_filtroPorTipo1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pan_filtroPorTipo1Layout.createSequentialGroup()
+                .addGap(8, 8, 8)
+                .addComponent(jLabel9)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabel10)
+                .addGap(18, 18, 18)
+                .addComponent(cb_filtroTipo1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(13, Short.MAX_VALUE))
+        );
+
         javax.swing.GroupLayout pan_filtroPorTipoLayout = new javax.swing.GroupLayout(pan_filtroPorTipo);
         pan_filtroPorTipo.setLayout(pan_filtroPorTipoLayout);
         pan_filtroPorTipoLayout.setHorizontalGroup(
@@ -483,6 +527,11 @@ public class InventoryView extends javax.swing.JFrame {
                 .addContainerGap(141, Short.MAX_VALUE)
                 .addComponent(cb_filtroTipo, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(129, 129, 129))
+            .addGroup(pan_filtroPorTipoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(pan_filtroPorTipoLayout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(pan_filtroPorTipo1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE)))
         );
         pan_filtroPorTipoLayout.setVerticalGroup(
             pan_filtroPorTipoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -493,10 +542,15 @@ public class InventoryView extends javax.swing.JFrame {
                 .addComponent(jLabel8)
                 .addGap(18, 18, 18)
                 .addComponent(cb_filtroTipo, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(23, Short.MAX_VALUE))
+                .addContainerGap(13, Short.MAX_VALUE))
+            .addGroup(pan_filtroPorTipoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(pan_filtroPorTipoLayout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(pan_filtroPorTipo1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE)))
         );
 
-        pan_bg.add(pan_filtroPorTipo, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 160, 540, 140));
+        pan_bg.add(pan_filtroPorTipo, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 160, 540, 130));
 
         btn_nuevaCategoria.setText("Categorías");
         btn_nuevaCategoria.setToolTipText("Click para ir al Panel Principal");
@@ -522,6 +576,45 @@ public class InventoryView extends javax.swing.JFrame {
         });
         pan_bg.add(btn_nuevoProducto, new org.netbeans.lib.awtextra.AbsoluteConstraints(1000, 110, 170, 40));
 
+        btn_buscar.setText("Buscar");
+        btn_buscar.setToolTipText("Click para ir al Panel Principal");
+        btn_buscar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
+        btn_buscar.setOver(true);
+        btn_buscar.setRadius(30);
+        btn_buscar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_buscarActionPerformed(evt);
+            }
+        });
+
+        cb_parameterChooser.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ID", "Nombre", "SKU", "Todos" }));
+
+        javax.swing.GroupLayout roundedPanel1Layout = new javax.swing.GroupLayout(roundedPanel1);
+        roundedPanel1.setLayout(roundedPanel1Layout);
+        roundedPanel1Layout.setHorizontalGroup(
+            roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, roundedPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(cb_parameterChooser, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tf_busqueda, javax.swing.GroupLayout.DEFAULT_SIZE, 343, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btn_buscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        roundedPanel1Layout.setVerticalGroup(
+            roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(roundedPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btn_buscar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cb_parameterChooser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tf_busqueda, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        pan_bg.add(roundedPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 300, 540, 50));
+
         getContentPane().add(pan_bg, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1200, 800));
 
         pack();
@@ -541,15 +634,11 @@ public class InventoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView().setVisible(true);
+        new DashboardView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
@@ -558,18 +647,11 @@ public class InventoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        this.dispose();
-        new UsersView().setVisible(true);
+
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -611,29 +693,21 @@ public class InventoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        loadTablaProductosPorTipo("TODOS");
-        refreshInventarioView();
-        System.out.println(nombreUsuario);
+
+
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_nuevaCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_nuevaCategoriaActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new CategoriesView().setVisible(true);
+        new CategoriesView(idUsuario, nombre).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_nuevaCategoriaActionPerformed
 
     private void cb_filtroTipoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cb_filtroTipoActionPerformed
-        applyFiltroTipo();
+        jtable_productos.setModel(producto.ordenarPorTipo(cb_filtroTipo.getSelectedIndex()));
     }//GEN-LAST:event_cb_filtroTipoActionPerformed
 
     private void btn_nuevoProductoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_nuevoProductoActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new NewProductView().setVisible(true);
+        new NewProductView(idUsuario, nombre).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_nuevoProductoActionPerformed
 
@@ -649,422 +723,68 @@ public class InventoryView extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
 
+    private void cb_filtroTipo1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cb_filtroTipo1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cb_filtroTipo1ActionPerformed
+
+    private void btn_buscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_buscarActionPerformed
+
+        if (cb_parameterChooser.getSelectedIndex() == 0) {
+            try {
+                int id = Integer.parseInt(tf_busqueda.getText());
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this, "Por favor, para buscar por ID necesita ingresar un dato numérico", "Advertencia", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            jtable_productos.setModel(producto.ordenarPorCriterio(cb_parameterChooser.getSelectedIndex(), tf_busqueda.getText()));
+        }
+        jtable_productos.setModel(producto.ordenarPorCriterio(cb_parameterChooser.getSelectedIndex(), tf_busqueda.getText()));
+    }//GEN-LAST:event_btn_buscarActionPerformed
+
+    private void lbl_nameholderMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_nameholderMouseEntered
+        lbl_nameholder.setToolTipText(nombre);
+    }//GEN-LAST:event_lbl_nameholderMouseEntered
+
+    private void construirTablaProductos() {
+        jtable_productos.setModel(producto.construirTablaForInventario());
+    }
+
+    private void construirTarjetaCuenta() {
+        lbl_total.setText("" + producto.getCuentaGlobal(1));
+        lbl_agotados.setText("" + producto.getCuentaGlobal(3));
+        lbl_stockBajo.setText("" + producto.getCuentaGlobal(2));
+    }
+
+    private void ocultarBotonesSegunRol() {
+        if (!requerirRolPorId(1, 2)) {
+            btn_solicitudes.setVisible(false);
+            btn_usuarios.setVisible(false);
+            btn_nuevaCategoria.setVisible(false);
+            btn_nuevoProducto.setVisible(false);
+            return;
+        }
+
+        if (!requerirRolPorId(1)) {
+            btn_usuarios.setVisible(false);
+            return;
+        }
+    }
+
     // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
     //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
     private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
+
         for (int id : idsPermitidos) {
             if (idRol == id) {
                 return true;
             }
         }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
         return false;
     }
 
-    // --- Acción de filtro ---
-    private void applyFiltroTipo() {
-        Object sel = cb_filtroTipo.getSelectedItem();
-        String tipo = (sel == null) ? "TODOS" : sel.toString().trim();
-        loadTablaProductosPorTipo(tipo);
-    }
-
-    // ---- Construir el TableModel que se asigna a jtable_productos ----
-    private DefaultTableModel construirModeloTablaProductos(List<ProductoRow> rows) {
-        String[] cols = {
-            "ID", "SKU", "Nombre", "Tipo", "Categoría",
-            "U. Medida", "Stock", "Ubicación", "Activo", "Acciones"
-        };
-
-        DefaultTableModel model = new DefaultTableModel(cols, 0) {
-            @Override
-            public boolean isCellEditable(int r, int c) {
-                return c == 9;
-            }
-
-            @Override
-            public Class<?> getColumnClass(int columnIndex) {
-                switch (columnIndex) {
-                    case 0:
-                        return Integer.class;         // ID
-                    case 6:
-                        return Integer.class;         // Stock
-                    default:
-                        return String.class;
-                }
-            }
-        };
-
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-        if (rows != null) {
-            for (ProductoRow r : rows) {
-                String creado = (r.getFechaCreacion() == null) ? "" : sdf.format(r.getFechaCreacion());
-                model.addRow(new Object[]{
-                    r.getIdProducto(),
-                    r.getSku(),
-                    r.getNombre(),
-                    r.getTipo(),
-                    r.getCategoria(),
-                    r.getUMedida(),
-                    r.getStock(),
-                    r.getUbicacion(),
-                    r.isActivo() ? "Sí" : "No",
-                    //                    creado,
-                    null
-                });
-            }
-        }
-        return model;
-    }
-
-// ---- Refrescar toda la vista ----
-    private void refreshInventarioView() {
-        cargarResumen();
-        cargarTablaSegunTipo();
-        formatearTablaProductos();
-    }
-
-// ---- Resumen (totales, agotados, bajo stock) ----
-    private void cargarResumen() {
-        try {
-            ProductoDAO dao = new ProductoDAO();
-            int total = dao.countAll();
-            int agotados = dao.countAgotados();
-            int bajos = dao.countBajoStock(UMBRAL_BAJO_STOCK);
-
-            lbl_total.setText(String.valueOf(total));
-            lbl_agotados.setText(String.valueOf(agotados));
-            lbl_stockBajo.setText(String.valueOf(bajos));
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo cargar el resumen de inventario.\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-// ---- Determinar el tipo seleccionado en el Cb (TODOS | MATERIAL | HERRAMIENTA | DISPOSITIVO) ----
-    private String getTipoSeleccionado() {
-        Object val = cb_filtroTipo.getSelectedItem();
-        if (val == null) {
-            return "TODOS";
-        }
-        String s = val.toString().trim().toUpperCase();
-        if (s.equals("MATERIAL") || s.equals("HERRAMIENTA") || s.equals("DISPOSITIVO")) {
-            return s;
-        }
-        return "TODOS";
-    }
-
-// ----Cargar tabla según el filtro de tipo ----
-    private void cargarTablaSegunTipo() {
-        try {
-            String tipo = getTipoSeleccionado();
-            ProductoDAO dao = new ProductoDAO();
-
-            List<ProductoRow> rows;
-            if ("TODOS".equals(tipo)) {
-                rows = dao.listAllBasic();
-            } else {
-                rows = dao.listByTipoBasic(tipo);
-            }
-
-            DefaultTableModel model = construirModeloTablaProductos(rows);
-            jtable_productos.setModel(model);
-            instalarColumnaAcciones();
-
-            if (model.getRowCount() == 0) {
-                mostrarEstadoVacioEnTabla(model);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo cargar la tabla de productos.\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    // --- Cargar tabla según tipo seleccionado ---
-    private void loadTablaProductosPorTipo(String tipo) {
-        ProductoDAO dao = new ProductoDAO();
-        List<ProductoRow> rows = (tipo == null || tipo.equalsIgnoreCase("TODOS"))
-                ? dao.listAllBasic()
-                : dao.listByTipoBasic(tipo.toUpperCase());
-
-        DefaultTableModel model = construirModeloTablaProductos(rows);
-        jtable_productos.setModel(model);
-        instalarColumnaAcciones();
-
-        jtable_productos.setAutoCreateRowSorter(true);
-        jtable_productos.setRowSelectionAllowed(true);
-        jtable_productos.setRowHeight(24);
-
-        TableColumnModel cm = jtable_productos.getColumnModel();
-        // Ajusta anchos correctos
-        if (cm.getColumnCount() >= 10) {
-            cm.getColumn(0).setPreferredWidth(40);   // ID
-            cm.getColumn(1).setPreferredWidth(110);  // SKU
-            cm.getColumn(2).setPreferredWidth(240);  // Nombre
-            cm.getColumn(3).setPreferredWidth(110);  // Tipo
-            cm.getColumn(4).setPreferredWidth(140);  // Categoría
-            cm.getColumn(5).setPreferredWidth(80);   // U. Medida
-            cm.getColumn(6).setPreferredWidth(50);   // Stock
-            cm.getColumn(7).setPreferredWidth(120);  // Ubicación
-            cm.getColumn(8).setPreferredWidth(70);   // Activo
-//            cm.getColumn(9).setPreferredWidth(150);  // Creado
-            cm.getColumn(9).setPreferredWidth(180); // Acciones
-        }
-    }
-
-// ---- Formato visual y mejoras de usabilidad de la tabla ----
-    private void formatearTablaProductos() {
-        jtable_productos.setAutoCreateRowSorter(true);
-        jtable_productos.setRowHeight(22);
-        jtable_productos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
-        // Anchos  
-        TableColumnModel cm = jtable_productos.getColumnModel();
-        if (cm.getColumnCount() >= 10) {
-            cm.getColumn(0).setPreferredWidth(40);   // ID
-            cm.getColumn(1).setPreferredWidth(110);  // SKU
-            cm.getColumn(2).setPreferredWidth(220);  // Nombre
-            cm.getColumn(3).setPreferredWidth(110);  // Tipo
-            cm.getColumn(4).setPreferredWidth(150);  // Categoría
-            cm.getColumn(5).setPreferredWidth(90);   // U. Medida
-            cm.getColumn(6).setPreferredWidth(50);   // Stock
-            cm.getColumn(7).setPreferredWidth(140);  // Ubicación
-            cm.getColumn(8).setPreferredWidth(70);   // Activo
-//            cm.getColumn(9).setPreferredWidth(140);  // Creado
-            cm.getColumn(9).setPreferredWidth(180);  // Creado
-        }
-    }
-
-// ---- Estado vacío en la tabla  ----
-    private void mostrarEstadoVacioEnTabla(DefaultTableModel model) {
-        model.addRow(new Object[]{
-            "—", "—", "No hay productos registrados.", "—", "—",
-            "—", "—", "—", "—", "—"
-        });
-        jtable_productos.setModel(model);
-        instalarColumnaAcciones();
-        jtable_productos.setAutoCreateRowSorter(false);
-        jtable_productos.setRowSelectionAllowed(false);
-        jtable_productos.setEnabled(false);
-
-        DefaultTableCellRenderer gray = new DefaultTableCellRenderer();
-        gray.setForeground(new Color(120, 120, 120));
-        gray.setFont(jtable_productos.getFont().deriveFont(Font.ITALIC));
-        jtable_productos.getColumnModel().getColumn(2).setCellRenderer(gray);
-    }
-
-    private void instalarColumnaAcciones() {
-        int idx = jtable_productos.getColumnModel().getColumnIndex("Acciones");
-
-        jtable_productos.getColumnModel().getColumn(idx)
-                .setCellRenderer(new AccionesRenderer(true));
-
-        jtable_productos.getColumnModel().getColumn(idx).setCellEditor(
-                new AccionesEditor(
-                        jtable_productos,
-                        0,
-                        new AccionesHandler() {
-                    @Override
-                    public void editar(int idProducto, int modelRow) {
-                        onEditarProducto(idProducto, modelRow);
-                    }
-
-                    @Override
-                    public void eliminar(int idProducto, int modelRow) {
-                        onEliminarProducto(idProducto, modelRow);
-                    }
-
-                    @Override
-                    public void solicitar(int idProducto, int modelRow) {
-                        onSolicitarProducto(idProducto, modelRow);
-                    }
-                },
-                        true
-                )
-        );
-
-        jtable_productos.getColumnModel().getColumn(idx).setPreferredWidth(115);
-        jtable_productos.setRowHeight(24);
-    }
-
-    private void onEditarProducto(int idProducto, int modelRow) {
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        } else {
-            new EditProductView(idProducto).setVisible(true);
-            this.dispose();
-            JOptionPane.showMessageDialog(this, "Editar producto ID: " + idProducto);
-        }
-
-    }
-
-    private void onEliminarProducto(int idProducto, int modelRow) {
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        } else {
-            int res = JOptionPane.showConfirmDialog(this,
-                    "¿Seguro que deseas eliminar el producto ID " + idProducto + "?",
-                    "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
-
-            if (res != JOptionPane.YES_OPTION) {
-                return;
-            }
-
-            ProductoDAO dao = new ProductoDAO();
-            boolean ok = dao.deleteHard(idProducto); //
-            if (ok) {
-                ((DefaultTableModel) jtable_productos.getModel()).removeRow(modelRow);
-                cargarResumen();
-                JOptionPane.showMessageDialog(this, "Producto eliminado.");
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar. Revise las relaciones con otras tablas como proveedores o prestamos activos", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-
-    }
-
-    // === Solicitar producto con JOptionPane ===
-    private void onSolicitarProducto(int idProducto, int modelRow) {
-        // Validar sesión
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        // Obtener datos útiles de la fila para mostrar al usuario
-        DefaultTableModel model = (DefaultTableModel) jtable_productos.getModel();
-        String sku = String.valueOf(model.getValueAt(modelRow, 1));
-        String nombre = String.valueOf(model.getValueAt(modelRow, 2));
-        String tipo = String.valueOf(model.getValueAt(modelRow, 3));
-        String cat = String.valueOf(model.getValueAt(modelRow, 4));
-        int stock = 0;
-        try {
-            stock = Integer.parseInt(String.valueOf(model.getValueAt(modelRow, 6)));
-        } catch (Exception ignored) {
-        }
-
-        // 1) Cantidad
-        Integer cantidad = null;
-        while (true) {
-            String s = JOptionPane.showInputDialog(this,
-                    "Producto: " + nombre + " (" + sku + ")\n"
-                    + "Tipo: " + tipo + " | Categoría: " + cat + "\n"
-                    + "Stock actual: " + stock + "\n\n"
-                    + "Ingresa la cantidad a solicitar:",
-                    "Solicitud de Producto", JOptionPane.QUESTION_MESSAGE);
-            if (s == null) {
-                return; // Canceló
-            }
-            s = s.trim();
-            if (s.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "La cantidad es obligatoria.", "Dato requerido", JOptionPane.WARNING_MESSAGE);
-                continue;
-            }
-            try {
-                int c = Integer.parseInt(s);
-                if (c <= 0) {
-                    JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor que 0.", "Cantidad inválida", JOptionPane.WARNING_MESSAGE);
-                    continue;
-                }
-                cantidad = c;
-                break;
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Ingresa un número entero válido.", "Cantidad inválida", JOptionPane.WARNING_MESSAGE);
-            }
-        }
-
-        // 2) Prioridad
-        String[] opcionesPrioridad = {"BAJA", "MEDIA", "ALTA"};
-        String prioridad = (String) JOptionPane.showInputDialog(
-                this,
-                "Selecciona la prioridad:",
-                "Prioridad",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                opcionesPrioridad,
-                "MEDIA"
-        );
-        if (prioridad == null) {
-            return;
-        }
-        // 3) Comentarios 
-        String comentarios = JOptionPane.showInputDialog(this,
-                "Comentarios para el administrador (opcional):",
-                "Comentarios", JOptionPane.QUESTION_MESSAGE);
-        if (comentarios == null) {
-            comentarios = "";
-        }
-
-        // 4) Confirmación
-        String resumen
-                = "¿Confirmar solicitud?\n\n"
-                + "Producto: " + nombre + " (" + sku + ")\n"
-                + "Cantidad: " + cantidad + "\n"
-                + "Prioridad: " + prioridad + "\n"
-                + "Comentarios: " + (comentarios.isBlank() ? "(sin comentarios)" : comentarios);
-        int conf = JOptionPane.showConfirmDialog(this, resumen, "Confirmar", JOptionPane.YES_NO_OPTION);
-        if (conf != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        // 5) Ejecutar en DAO
-        try {
-            pck_dao.PrestamoDAO dao = new pck_dao.PrestamoDAO();
-            String folio = dao.crearSolicitudConDetalle(
-                    u.getIdUsuario(), // solicitante
-                    idProducto,
-                    cantidad,
-                    prioridad, // BAJA|MEDIA|ALTA
-                    comentarios
-            );
-
-            if (folio != null) {
-                JOptionPane.showMessageDialog(this,
-                        "Solicitud enviada exitosamente.\nFolio: " + folio,
-                        "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            } else {
-                JOptionPane.showMessageDialog(this,
-                        "No se pudo crear la solicitud. Inténtalo de nuevo.",
-                        "Aviso", JOptionPane.WARNING_MESSAGE);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                    "Ocurrió un error al procesar la solicitud:\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void onFiltroTipoChanged() {
-        cargarTablaSegunTipo();
-        formatearTablaProductos();
-    }
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new InventoryView().setVisible(true);
-            }
-        });
-    }
-
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pck_customComponents.CustomButton btn_ayuda;
+    private pck_customComponents.CustomButton btn_buscar;
     private pck_customComponents.CustomButton btn_dashboard;
     private pck_customComponents.CustomButton btn_inventario;
     private pck_customComponents.CustomButton btn_nuevaCategoria;
@@ -1073,13 +793,17 @@ public class InventoryView extends javax.swing.JFrame {
     private pck_customComponents.CustomButton btn_solicitudes;
     private pck_customComponents.CustomButton btn_usuarios;
     private javax.swing.JComboBox<String> cb_filtroTipo;
+    private javax.swing.JComboBox<String> cb_filtroTipo1;
+    private javax.swing.JComboBox<String> cb_parameterChooser;
     private javax.swing.JLabel imgKintLogo;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JTable jtable_productos;
@@ -1098,8 +822,11 @@ public class InventoryView extends javax.swing.JFrame {
     private javax.swing.JPanel pan_bg;
     private javax.swing.JPanel pan_cabecera;
     private pck_customComponents.RoundedPanel pan_filtroPorTipo;
+    private pck_customComponents.RoundedPanel pan_filtroPorTipo1;
     private javax.swing.JPanel pan_menuLatIzq;
     private pck_customComponents.RoundedPanel pan_resumen;
     private pck_customComponents.RoundedPanel panel_productos;
+    private pck_customComponents.RoundedPanel roundedPanel1;
+    private pck_customComponents.RoundedTextField tf_busqueda;
     // End of variables declaration//GEN-END:variables
 }

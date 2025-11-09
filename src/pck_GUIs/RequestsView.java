@@ -5,14 +5,7 @@ import java.awt.Font;
 import java.time.LocalDate;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableColumnModel;
-import pck_dao.PrestamoDAO;
-import pck_model.PrestamoRow;
-import pck_model.Usuario;
-import pck_service.Session;
+
 
 /**
  *
@@ -22,8 +15,6 @@ public class RequestsView extends javax.swing.JFrame {
 
     private int mouseinX, mouseinY;
     private Rescalar escalar = new Rescalar();
-    private Usuario u = Session.get();
-    private String nombreUsuario = u.getNombre();
     private LocalDate currentDate = LocalDate.now();
 
     /**
@@ -31,6 +22,7 @@ public class RequestsView extends javax.swing.JFrame {
      */
     public RequestsView() {
         initComponents();
+        this.btn_reportes.setVisible(false);
         setLocationRelativeTo(null);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -367,34 +359,25 @@ public class RequestsView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+        
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView().setVisible(true);
+        new DashboardView("", 1).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView().setVisible(true);
+        new InventoryView("", 1).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+       
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -436,10 +419,8 @@ public class RequestsView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        cargarTablaSolicitudes();
-        instalarDobleClickAcciones();
-        System.out.println(nombreUsuario);
+
+        
     }//GEN-LAST:event_formWindowActivated
 
     private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
@@ -454,221 +435,6 @@ public class RequestsView extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
 
-    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
-    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
-    private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
-        for (int id : idsPermitidos) {
-            if (idRol == id) {
-                return true;
-            }
-        }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
-        return false;
-    }
-
-    private DefaultTableModel construirModeloSolicitudes(java.util.List<pck_model.PrestamoRow> rows) {
-        String[] cols = {"ID", "Folio", "Producto", "Cantidad", "Estado", "Prioridad", "Fecha solicitud"};
-        DefaultTableModel model = new DefaultTableModel(cols, 0) {
-            @Override
-            public boolean isCellEditable(int r, int c) {
-                return false;
-            }
-
-            @Override
-            public Class<?> getColumnClass(int c) {
-                return switch (c) {
-                    case 0, 3 ->
-                        Integer.class;
-                    default ->
-                        String.class;
-                };
-            }
-        };
-        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm");
-        if (rows != null) {
-            for (pck_model.PrestamoRow r : rows) {
-                String f = (r.getFechaCreacion() == null) ? "" : sdf.format(r.getFechaCreacion());
-                model.addRow(new Object[]{
-                    r.getIdSolicitud(), r.getFolio(), r.getProducto(), r.getCantidad(),
-                    r.getEstado(), r.getPrioridad(), f
-                });
-            }
-        }
-        return model;
-    }
-
-    private void cargarTablaSolicitudes() {
-        try {
-            PrestamoDAO dao = new PrestamoDAO();
-            java.util.List<PrestamoRow> rows = dao.listAll(); // (o listByUsuario(u.getIdUsuario()) si así lo quieres)
-            DefaultTableModel model = construirModeloSolicitudes(rows);
-            jtable_solicitudes.setModel(model);
-
-            // formato
-            jtable_solicitudes.setAutoCreateRowSorter(true);
-            jtable_solicitudes.setRowHeight(22);
-            jtable_solicitudes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
-            TableColumnModel cm = jtable_solicitudes.getColumnModel();
-            if (cm.getColumnCount() >= 7) {
-                cm.getColumn(0).setPreferredWidth(50);   // ID
-                cm.getColumn(1).setPreferredWidth(120);  // Folio
-                cm.getColumn(2).setPreferredWidth(250);  // Producto
-                cm.getColumn(3).setPreferredWidth(80);   // Cantidad
-                cm.getColumn(4).setPreferredWidth(110);  // Estado
-                cm.getColumn(5).setPreferredWidth(90);   // Prioridad
-                cm.getColumn(6).setPreferredWidth(150);  // Fecha
-            }
-
-            // estado vacío
-            if (model.getRowCount() == 0) {
-                model.addRow(new Object[]{"—", "—", "No hay solicitudes.", "—", "—", "—", "—"});
-                DefaultTableCellRenderer gray = new DefaultTableCellRenderer();
-                gray.setForeground(new Color(120, 120, 120));
-                gray.setFont(jtable_solicitudes.getFont().deriveFont(Font.ITALIC));
-                jtable_solicitudes.getColumnModel().getColumn(2).setCellRenderer(gray);
-                jtable_solicitudes.setEnabled(false);
-            } else {
-                jtable_solicitudes.setEnabled(true);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "No se pudo cargar la tabla de solicitudes.\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void instalarDobleClickAcciones() {
-        jtable_solicitudes.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                if (e.getClickCount() == 2 && jtable_solicitudes.isEnabled()) {
-                    int viewRow = jtable_solicitudes.getSelectedRow();
-                    if (viewRow < 0) {
-                        return;
-                    }
-                    int row = jtable_solicitudes.convertRowIndexToModel(viewRow);
-                    onAccionSolicitud(row);
-                }
-            }
-        });
-    }
-
-    private void onAprobarSolicitud(int idSolicitud, String folio) {
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-
-        String comentario = JOptionPane.showInputDialog(this,
-                "Comentario para el solicitante (opcional):", "Aprobar " + folio,
-                JOptionPane.QUESTION_MESSAGE);
-        if (comentario == null) {
-            return;
-        }
-
-        int conf = JOptionPane.showConfirmDialog(this,
-                "¿Aprobar la solicitud " + folio + "?", "Confirmar",
-                JOptionPane.YES_NO_OPTION);
-        if (conf != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        try {
-            PrestamoDAO dao = new PrestamoDAO();
-            boolean ok = dao.actualizarEstadoSolicitud(idSolicitud, "APROBADA", u.getIdUsuario(), comentario);
-            if (ok) {
-                JOptionPane.showMessageDialog(this, "Solicitud aprobada.");
-                cargarTablaSolicitudes();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo aprobar la solicitud.", "Aviso", JOptionPane.WARNING_MESSAGE);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Error al aprobar:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void onRechazarSolicitud(int idSolicitud, String folio) {
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-
-        String comentario = JOptionPane.showInputDialog(this,
-                "Motivo del rechazo:", "Rechazar " + folio,
-                JOptionPane.QUESTION_MESSAGE);
-        if (comentario == null) {
-            return;
-        }
-        if (comentario.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Debes indicar un motivo de rechazo.", "Dato requerido", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int conf = JOptionPane.showConfirmDialog(this,
-                "¿Rechazar la solicitud " + folio + "?", "Confirmar",
-                JOptionPane.YES_NO_OPTION);
-        if (conf != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        try {
-            PrestamoDAO dao = new PrestamoDAO();
-            boolean ok = dao.actualizarEstadoSolicitud(idSolicitud, "RECHAZADA", u.getIdUsuario(), comentario);
-            if (ok) {
-                JOptionPane.showMessageDialog(this, "Solicitud rechazada.");
-                cargarTablaSolicitudes();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo rechazar la solicitud.", "Aviso", JOptionPane.WARNING_MESSAGE);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Error al rechazar:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void onVerDetalleSolicitud(int idSolicitud) {
-        // Puedes ampliar a consultar DB y listar múltiples items por solicitud.
-        JOptionPane.showMessageDialog(this,
-                "Detalle rápido de la solicitud ID: " + idSolicitud + "\n(Aquí puedes abrir una vista de detalle o listar múltiples productos).",
-                "Detalle", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private void onAccionSolicitud(int modelRow) {
-        DefaultTableModel m = (DefaultTableModel) jtable_solicitudes.getModel();
-        int idSolicitud = Integer.parseInt(String.valueOf(m.getValueAt(modelRow, 0)));
-        String folio = String.valueOf(m.getValueAt(modelRow, 1));
-        String producto = String.valueOf(m.getValueAt(modelRow, 2));
-        int cantidad = Integer.parseInt(String.valueOf(m.getValueAt(modelRow, 3)));
-        String estado = String.valueOf(m.getValueAt(modelRow, 4));
-        String prioridad = String.valueOf(m.getValueAt(modelRow, 5));
-
-        String msg = "Folio: " + folio + "\nProducto: " + producto + "\nCantidad: " + cantidad
-                + "\nEstado: " + estado + "\nPrioridad: " + prioridad
-                + "\n\nElige una acción:";
-        String[] ops = {"Aprobar", "Rechazar", "Ver detalle", "Cancelar"};
-        int sel = JOptionPane.showOptionDialog(this, msg, "Acciones de solicitud",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, ops, ops[0]);
-
-        if (sel == 0) {
-            onAprobarSolicitud(idSolicitud, folio);
-        } else if (sel == 1) {
-            onRechazarSolicitud(idSolicitud, folio);
-        } else if (sel == 2) {
-            onVerDetalleSolicitud(idSolicitud);
-        }
-    }
-
-    // ---- null safety ----
-    private String s(String s) {
-        return s == null ? "" : s;
-    }
 
     /**
      * @param args the command line arguments

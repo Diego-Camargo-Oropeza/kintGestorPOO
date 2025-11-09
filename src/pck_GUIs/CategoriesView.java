@@ -11,17 +11,9 @@ import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
-import pck_customComponents.AccionesEditor;
-import pck_customComponents.AccionesHandler;
-import pck_customComponents.AccionesRenderer;
-import pck_dao.CategoriaDAO;
-import pck_dao.PrestamoDAO;
-import pck_dao.ProductoDAO;
 import pck_model.Categoria;
-import pck_model.PrestamoRow;
-import pck_model.ProductoRow;
+import pck_model.Producto;
 import pck_model.Usuario;
-import pck_service.Session;
 
 /**
  *
@@ -29,22 +21,31 @@ import pck_service.Session;
  */
 public class CategoriesView extends javax.swing.JFrame {
 
-    int mouseinX, mouseinY;
-    Rescalar escalar = new Rescalar();
-    Usuario u = Session.get();
-    String nombreUsuario = u.getNombre();
-    String tarea = u.getTarea();
-    String correo = u.getCorreo();
-    String rol = u.getRolNombre();
-    int id = u.getIdUsuario();
-    LocalDate currentDate = LocalDate.now();
+    private int mouseinX, mouseinY;
+    private Rescalar escalar = new Rescalar();
+    private String nombre;
+    private Producto producto;
+    private int idUsuario;
+    private int idRol;
+    private Usuario usuario;
+    private Categoria categoria;
 
     /**
      * Creates new form login
      */
-    public CategoriesView() {
+    public CategoriesView(int idUsuario, String nombre) {
         initComponents();
+
+        producto = new Producto();
+        usuario = new Usuario();
+        categoria = new Categoria();
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
+        this.btn_reportes.setVisible(false);
+
         setLocationRelativeTo(null);
+        this.btn_reportes.setVisible(false);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowOpened(java.awt.event.WindowEvent e) {
@@ -65,8 +66,11 @@ public class CategoriesView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
+        lbl_nameholder.setText(nombre);
 
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
+        ocultarBotonesSegunRol();
+        construirTablaCategorias();
 
     }
 
@@ -393,36 +397,25 @@ public class CategoriesView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView().setVisible(true);
         this.dispose();
+        new DashboardView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView().setVisible(true);
         this.dispose();
+        new InventoryView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        this.dispose();
-        new UsersView().setVisible(true);
+
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -464,14 +457,12 @@ public class CategoriesView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        System.out.println(nombreUsuario);
-        cargarTablaCategorias();
+
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_crearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_crearActionPerformed
         this.dispose();
-        new NewCategoryView().setVisible(true);
+        new NewCategoryView(idUsuario, nombre).setVisible(true);
     }//GEN-LAST:event_btn_crearActionPerformed
 
     private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
@@ -486,225 +477,33 @@ public class CategoriesView extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
 
+    private void construirTablaCategorias() {
+        jtable_categorias.setModel(categoria.construirTablaForCategoria());
+    }
+
+    private void ocultarBotonesSegunRol() {
+        if (!requerirRolPorId(1, 2)) {
+            btn_solicitudes.setVisible(false);
+            btn_usuarios.setVisible(false);
+            return;
+        }
+
+        if (!requerirRolPorId(1)) {
+            btn_usuarios.setVisible(false);
+            return;
+        }
+    }
+
     // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
     //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
     private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
+
         for (int id : idsPermitidos) {
             if (idRol == id) {
                 return true;
             }
         }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
         return false;
-    }
-
-    // ---- Cargar tabla de categorías ----
-    private void cargarTablaCategorias() {
-        try {
-            CategoriaDAO dao = new CategoriaDAO();
-            List<Categoria> rows = dao.findAll();
-
-            DefaultTableModel model = construirModeloCategorias(rows);
-            jtable_categorias.setModel(model);
-
-            // Instalar Acciones (aunque esté vacía no pasa nada)
-            instalarColumnaAccionesCategorias();
-
-            if (rows == null || rows.isEmpty()) {
-                mostrarEstadoVacioCategorias(model);
-            } else {
-                formatearTablaCategorias();
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo cargar la tabla de categorías.\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    // ---- Construye el TableModel para categorías ----
-    private DefaultTableModel construirModeloCategorias(List<Categoria> rows) {
-        String[] cols = {"ID", "Nombre", "Descripción", "Acciones"};
-
-        DefaultTableModel model = new DefaultTableModel(cols, 0) {
-            @Override
-            public boolean isCellEditable(int r, int c) {
-                return c == (getColumnCount() - 1);
-            }
-
-            @Override
-            public Class<?> getColumnClass(int columnIndex) {
-                return (columnIndex == 0) ? Integer.class : String.class;
-            }
-        };
-
-        if (rows != null) {
-            for (Categoria c : rows) {
-                model.addRow(new Object[]{
-                    c.getIdCategoria(),
-                    s(c.getNombre()),
-                    s(c.getDescripcion()),
-                    null
-                });
-            }
-        }
-        return model;
-    }
-
-    private void instalarColumnaAccionesCategorias() {
-        int idxAcciones = jtable_categorias.getColumnModel().getColumnIndex("Acciones");
-
-        jtable_categorias.getColumnModel().getColumn(idxAcciones)
-                .setCellRenderer(new AccionesRenderer());
-
-        int idColModel = 0;
-        jtable_categorias.getColumnModel().getColumn(idxAcciones)
-                .setCellEditor(new AccionesEditor(
-                        jtable_categorias,
-                        idColModel,
-                        new AccionesHandler() {
-                    @Override
-                    public void editar(int id, int modelRow) {
-                        onEditarCategoria(id, modelRow);
-                    }
-
-                    @Override
-                    public void eliminar(int id, int modelRow) {
-                        onEliminarCategoria(id, modelRow);
-                    }
-
-                    @Override
-                    public void solicitar(int id, int modelRow) {
-                        // No se usa en Categorías
-                    }
-                },
-                        false
-                ));
-
-        jtable_categorias.getColumnModel()
-                .getColumn(idxAcciones).setPreferredWidth(115);
-        jtable_categorias.setRowHeight(
-                24);
-    }
-
-    // ---- Formato visual de la tabla ----
-    private void formatearTablaCategorias() {
-        jtable_categorias.setAutoCreateRowSorter(true);
-        jtable_categorias.setRowHeight(22);
-        jtable_categorias.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
-        TableColumnModel cm = jtable_categorias.getColumnModel();
-        if (cm.getColumnCount() >= 4) {
-            cm.getColumn(0).setPreferredWidth(40);   // ID
-            cm.getColumn(1).setPreferredWidth(220);  // Nombre
-            cm.getColumn(2).setPreferredWidth(520);  // Descripción
-            cm.getColumn(3).setPreferredWidth(115);  // Acciones
-            cm.getColumn(3).setResizable(false);
-        }
-    }
-
-    // ---- Estado vacío ----
-    private void mostrarEstadoVacioCategorias(DefaultTableModel model) {
-        model.setRowCount(0);
-        model.addRow(new Object[]{"—", "No hay categorías registradas.", "—", "—"});
-
-        jtable_categorias.setModel(model);
-        jtable_categorias.setAutoCreateRowSorter(false);
-        jtable_categorias.setRowSelectionAllowed(false);
-        jtable_categorias.setEnabled(false);
-
-        DefaultTableCellRenderer gray = new DefaultTableCellRenderer();
-        gray.setForeground(new Color(120, 120, 120));
-        gray.setFont(jtable_categorias.getFont().deriveFont(Font.ITALIC));
-        jtable_categorias.getColumnModel().getColumn(1).setCellRenderer(gray); // mensaje
-    }
-
-    private void onEditarCategoria(int idCategoria, int modelRow) {
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new EditCategoryView(idCategoria).setVisible(true);
-        this.dispose();
-    }
-
-    private void onEliminarCategoria(int idCategoria, int modelRow) {
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        int res = JOptionPane.showConfirmDialog(
-                this,
-                "¿Seguro que deseas eliminar la categoría ID " + idCategoria + "?\n"
-                + "Si hay productos que la usan, primero quite la categoría de esos productos",
-                "Confirmar eliminación",
-                JOptionPane.YES_NO_OPTION
-        );
-        if (res != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        try {
-            CategoriaDAO dao = new CategoriaDAO();
-            boolean ok = dao.deleteHard(idCategoria);
-            if (ok) {
-                ((DefaultTableModel) jtable_categorias.getModel()).removeRow(modelRow);
-                JOptionPane.showMessageDialog(this, "Categoría eliminada.");
-            } else {
-                JOptionPane.showMessageDialog(this,
-                        "No se pudo eliminar. Verifica si está referenciada por productos.",
-                        "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error al eliminar:\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    // ---- null safety ----
-    private String s(String s) {
-        return s == null ? "" : s;
-    }
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(CategoriesView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(CategoriesView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(CategoriesView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(CategoriesView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new CategoriesView().setVisible(true);
-            }
-        });
     }
 
 

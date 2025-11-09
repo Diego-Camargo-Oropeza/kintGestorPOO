@@ -7,10 +7,9 @@ import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import pck_dao.CategoriaDAO;
 import pck_model.Categoria;
+import pck_model.Producto;
 import pck_model.Usuario;
-import pck_service.Session;
 
 /**
  *
@@ -18,22 +17,28 @@ import pck_service.Session;
  */
 public class NewCategoryView extends javax.swing.JFrame {
 
-    int mouseinX, mouseinY;
-    Rescalar escalar = new Rescalar();
-    Usuario u = Session.get();
-    String nombreUsuario = u.getNombre();
-    String tarea = u.getTarea();
-    String correo = u.getCorreo();
-    String rol = u.getRolNombre();
-    int id = u.getIdUsuario();
-    LocalDate currentDate = LocalDate.now();
+    private int mouseinX, mouseinY;
+    private Rescalar escalar = new Rescalar();
+    private String nombre;
+    private Producto producto;
+    private int idUsuario;
+    private int idRol;
+    private Usuario usuario;
+    private Categoria categoria;
 
     /**
      * Creates new form login
      */
-    public NewCategoryView() {
+    public NewCategoryView(int idUsuario, String nombre) {
         initComponents();
+        producto = new Producto();
+        usuario = new Usuario();
+        categoria = new Categoria();
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
         setLocationRelativeTo(null);
+        this.btn_reportes.setVisible(false);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowOpened(java.awt.event.WindowEvent e) {
@@ -54,9 +59,11 @@ public class NewCategoryView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
+        lbl_nameholder.setText(nombre);
 
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
 
+        ocultarBotonesSegunRol();
     }
 
     /**
@@ -391,36 +398,25 @@ public class NewCategoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
         this.dispose();
-        new DashboardView().setVisible(true);
+        new DashboardView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
         this.dispose();
-        new InventoryView().setVisible(true);
+        new InventoryView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        this.dispose();
-        new UsersView().setVisible(true);
+
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -462,89 +458,45 @@ public class NewCategoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        System.out.println(nombreUsuario);
+
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_crearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_crearActionPerformed
-        onCrearCategoria();
+        validarCrearCategoria();
     }//GEN-LAST:event_btn_crearActionPerformed
 
-    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
-    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
-    private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
-        for (int id : idsPermitidos) {
-            if (idRol == id) {
-                return true;
-            }
-        }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
-        return false;
-    }
+    private void validarCrearCategoria() {
 
-    private boolean validarFormulario() {
-        String nombre = t(tf_nombre.getText());
-        String desc = t(ta_descripcion.getText());
-        StringBuilder sb = new StringBuilder();
+        String nombre;
+        String descripcion;
+        int res;
+        boolean valido = true;
 
-        if (nombre.isEmpty()) {
-            sb.append("• El nombre es obligatorio.\n");
+        nombre = tf_nombre.getText();
+        if (nombre.trim().isBlank() || nombre.trim().isBlank() || nombre.matches("^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ-]*$")) {
+            JOptionPane.showMessageDialog(this, "Este campo no debe de contener caracteres especiales como diagonales, virgulillas etc.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            valido = false;
+            tf_nombre.requestFocus();
         }
 
-        if (nombre.length() > 120) {
-            sb.append("• El nombre no debe exceder 120 caracteres.\n");
+        descripcion = ta_descripcion.getText();
+
+        if (descripcion.trim().isBlank() || descripcion.trim().isBlank() || descripcion.matches("^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ-]*$")) {
+            JOptionPane.showMessageDialog(this, "La descripción no debe de contener caracteres especiales como diagonales, virgulillas etc.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            valido = false;
+            tf_nombre.requestFocus();
         }
 
-        if (desc.isEmpty()) {
-            sb.append("• La descripción es obligatoria.\n");
-        }
-
-        if (nombre.length() > 600) {
-            sb.append("• La descripción no debe exceder 600 caracteres.\n");
-        }
-
-        if (sb.length() > 0) {
-            JOptionPane.showMessageDialog(this, sb.toString(), "Datos incompletos", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        return true;
-    }
-
-    private Categoria buildCategoriaDesdeUI() {
-        Categoria c = new Categoria();
-
-        c.setNombre(t(tf_nombre.getText()));
-        c.setDescripcion(t(ta_descripcion.getText()));
-        return c;
-    }
-
-    private void onCrearCategoria() {
-        if (!validarFormulario()) {
-            return;
-        }
-
-        Categoria c = buildCategoriaDesdeUI();
-        CategoriaDAO dao = new CategoriaDAO();
-
-        try {
-            int nuevoId = dao.insert(c);
-            if (nuevoId > 0) {
-                JOptionPane.showMessageDialog(this, "Producto creado con ID: " + nuevoId, "Éxito", JOptionPane.INFORMATION_MESSAGE);
+        if (valido) {
+            res = categoria.insertarCategoria(nombre, descripcion);
+            if (res > 0) {
+                JOptionPane.showMessageDialog(this, "Categoría creada exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
                 limpiarFormulario();
-                this.dispose();
-                new CategoriesView().setVisible(true);
             } else {
-                javax.swing.JOptionPane.showMessageDialog(this, "No se pudo crear el producto.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Algo salió mal...", "Error", JOptionPane.ERROR_MESSAGE);
+
             }
-        } catch (Exception ex) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error al crear el producto:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+
         }
     }
 
@@ -553,41 +505,29 @@ public class NewCategoryView extends javax.swing.JFrame {
         ta_descripcion.setText("");
     }
 
-    private String t(String s) {
-        return s == null ? "" : s.trim();
+    private void ocultarBotonesSegunRol() {
+        if (!requerirRolPorId(1, 2)) {
+            btn_solicitudes.setVisible(false);
+            btn_usuarios.setVisible(false);
+            return;
+        }
+
+        if (!requerirRolPorId(1)) {
+            btn_usuarios.setVisible(false);
+            return;
+        }
     }
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
+    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
+    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
+    private boolean requerirRolPorId(int... idsPermitidos) {
+
+        for (int id : idsPermitidos) {
+            if (idRol == id) {
+                return true;
             }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(NewCategoryView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(NewCategoryView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(NewCategoryView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(NewCategoryView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new NewCategoryView().setVisible(true);
-            }
-        });
+        return false;
     }
 
 

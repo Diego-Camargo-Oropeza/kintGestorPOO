@@ -1,52 +1,82 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package pck_model;
 
+import javax.swing.table.DefaultTableModel;
+import java.sql.*;
+import pck_connection.DbConnection;
+
+/**
+ *
+ * @author dieca
+ */
 public class Categoria {
 
-    private int idCategoria;
-    private String nombre;
-    private String descripcion;
+    private DefaultTableModel dtm;
+    private static final String SELECT_CATEGORIES = "SELECT * FROM categoria";
+    private static final String INSERT_CATEGORY = "INSERT INTO categoria (nombre, descripcion) VALUES (?,?)";
 
-    public Categoria(int idCategoria, String nombre) {
-        this.idCategoria = idCategoria;
-        this.nombre = nombre;
+    public int insertarCategoria(String nombre, String descripcion) {
+
+        int res = 0;
+        Connection cnx;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(INSERT_CATEGORY);
+            ps.setString(1, nombre);
+            ps.setString(2, descripcion);
+
+            res = ps.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return res;
+
     }
 
-    public Categoria(int idCategoria, String nombre, String descripcion) {
-        this.idCategoria = idCategoria;
-        this.nombre = nombre;
-        this.descripcion = descripcion;
+    public DefaultTableModel setTitulosCategoriaView() {
+        dtm = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        dtm.addColumn("ID");
+        dtm.addColumn("Nombre");
+        dtm.addColumn("Descripción");
+
+        return dtm;
     }
 
-    public Categoria() {
-        this(0, null, null);
+    public DefaultTableModel construirTablaForCategoria() {
+        Object[] row = new Object[3];
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            this.setTitulosCategoriaView();
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(SELECT_CATEGORIES);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                row[0] = rs.getInt(1);
+                row[1] = rs.getString(2);
+                row[2] = rs.getString(3);
+                dtm.addRow(row);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return dtm;
     }
 
-    public int getIdCategoria() {
-        return idCategoria;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setIdCategoria(int idCategoria) {
-        this.idCategoria = idCategoria;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    @Override
-    public String toString() {
-        return (nombre == null || nombre.isEmpty()) ? "(Sin nombre)" : nombre;
-    }
 }

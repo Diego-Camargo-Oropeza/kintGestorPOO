@@ -7,10 +7,7 @@ import java.util.List;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import pck_dao.CategoriaDAO;
-import pck_model.PrestamoRow;
-import pck_model.Usuario;
-import pck_service.Session;
+
 
 /**
  *
@@ -20,10 +17,7 @@ public class RequestView extends javax.swing.JFrame {
 
     private int mouseinX, mouseinY;
     private Rescalar escalar = new Rescalar();
-    private Usuario u = Session.get();
-    private String nombreUsuario = u.getNombre();
     private LocalDate currentDate = LocalDate.now();
-//    private final PrestamoDAO prestamoDAO = new PrestamoDAO();
     private boolean mostrarSoloPendientes = true;
 
     /**
@@ -367,35 +361,25 @@ public class RequestView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+       
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView().setVisible(true);
+        new DashboardView("", 1).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView().setVisible(true);
+        new InventoryView("", 1).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+       
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+       
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -437,8 +421,7 @@ public class RequestView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        System.out.println(nombreUsuario);
+        
     }//GEN-LAST:event_formWindowActivated
 
     private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
@@ -453,46 +436,7 @@ public class RequestView extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
 
-    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
-    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
-    private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
-        for (int id : idsPermitidos) {
-            if (idRol == id) {
-                return true;
-            }
-        }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
-        return false;
-    }
-
-    private String estadoTexto(String estadoDb) {
-        if (estadoDb == null) {
-            return "—";
-        }
-        String s = estadoDb.trim().toUpperCase();
-        switch (s) {
-            case "P":
-                return "PENDIENTE";
-            case "A":
-                return "APROBADO";
-            case "D":
-                return "DENEGADO";
-            default:
-                return s;
-        }
-    }
-
-    // ---- null safety ----
-    private String s(String s) {
-        return s == null ? "" : s;
-    }
+   
 
     /**
      * @param args the command line arguments

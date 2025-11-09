@@ -7,10 +7,6 @@ import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import pck_dao.CategoriaDAO;
-import pck_model.Categoria;
-import pck_model.Usuario;
-import pck_service.Session;
 
 /**
  *
@@ -20,19 +16,13 @@ public class EditCategoryView extends javax.swing.JFrame {
 
     int mouseinX, mouseinY;
     private Rescalar escalar = new Rescalar();
-    private Usuario u = Session.get();
-    private String nombreUsuario = u.getNombre();
-    private int idCategoria;
-    private LocalDate currentDate = LocalDate.now();
-    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
-    private Categoria categoriaActual = null;
 
     /**
      * Creates new form login
      */
-    public EditCategoryView(int idCategoria) {
+    public EditCategoryView() {
         initComponents();
-        this.idCategoria = idCategoria;
+        this.btn_reportes.setVisible(false);
         setLocationRelativeTo(null);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -391,36 +381,25 @@ public class EditCategoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+        
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
         this.dispose();
-        new DashboardView().setVisible(true);
+        new DashboardView("", 1).setVisible(true);
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
         this.dispose();
-        new InventoryView().setVisible(true);
+        new InventoryView("", 1).setVisible(true);
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+       
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        this.dispose();
-        new UsersView().setVisible(true);
+       
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -462,129 +441,13 @@ public class EditCategoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        System.out.println(nombreUsuario);
-        cargarCategoria();
+       
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_editarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_editarActionPerformed
-        onGuardarCambios();
     }//GEN-LAST:event_btn_editarActionPerformed
 
-    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
-    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
-    private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
-        for (int id : idsPermitidos) {
-            if (idRol == id) {
-                return true;
-            }
-        }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
-        return false;
-    }
-
-    private boolean validarFormulario() {
-        String nombre = t(tf_nombre.getText());
-        String desc = t(ta_descripcion.getText());
-        StringBuilder sb = new StringBuilder();
-
-        if (nombre.isEmpty()) {
-            sb.append("• El nombre es obligatorio.\n");
-        }
-
-        if (nombre.length() > 120) {
-            sb.append("• El nombre no debe exceder 120 caracteres.\n");
-        }
-
-        if (desc.isEmpty()) {
-            sb.append("• La descripción es obligatoria.\n");
-        }
-
-        if (nombre.length() > 600) {
-            sb.append("• La descripción no debe exceder 600 caracteres.\n");
-        }
-
-        if (sb.length() > 0) {
-            JOptionPane.showMessageDialog(this, sb.toString(), "Datos incompletos", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        return true;
-    }
-
-    private Categoria buildCategoriaDesdeUI() {
-        Categoria c = new Categoria();
-
-        c.setNombre(t(tf_nombre.getText()));
-        c.setDescripcion(t(ta_descripcion.getText()));
-        return c;
-    }
-
-    private void limpiarFormulario() {
-        tf_nombre.setText("");
-        ta_descripcion.setText("");
-    }
-
-    private void cargarCategoria() {
-        try {
-            CategoriaDAO dao = new CategoriaDAO();
-            Categoria c = dao.findById(idCategoria); // ajusta al nombre real si difiere
-            if (c == null) {
-                JOptionPane.showMessageDialog(this,
-                        "No se encontró la categoría con ID: " + idCategoria,
-                        "Aviso", JOptionPane.WARNING_MESSAGE);
-                this.dispose();
-                new CategoriesView().setVisible(true);
-                return;
-            }
-            tf_nombre.setText(t(c.getNombre()));
-            ta_descripcion.setText(t(c.getDescripcion()));
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error al cargar la categoría:\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-            this.dispose();
-            new CategoriesView().setVisible(true);
-        }
-    }
-
-    private void onGuardarCambios() {
-        if (!validarFormulario()) {
-            return;
-        }
-
-        Categoria c = buildCategoriaParaActualizar();
-        try {
-            boolean ok = categoriaDAO.update(c);
-            if (ok) {
-                JOptionPane.showMessageDialog(this, "Producto actualizado correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                new CategoriesView().setVisible(true);
-                dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo actualizar el producto.", "Aviso", JOptionPane.WARNING_MESSAGE);
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error al actualizar:\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private Categoria buildCategoriaParaActualizar() {
-        Categoria c = buildCategoriaDesdeUI();
-        c.setIdCategoria(idCategoria);
-        return c;
-    }
-
-    private String t(String s) {
-        return s == null ? "" : s.trim();
-    }
+  
 
     /**
      * @param args the command line arguments

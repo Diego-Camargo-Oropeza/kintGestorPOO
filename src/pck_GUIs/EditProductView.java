@@ -9,14 +9,7 @@ import java.util.List;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
-import pck_dao.CategoriaDAO;
-import pck_dao.ProductoDAO;
-import pck_model.Categoria;
-import pck_model.Producto;
-import pck_model.TipoProducto;
-import pck_model.Usuario;
-import pck_service.Session;
+
 
 /**
  *
@@ -24,24 +17,18 @@ import pck_service.Session;
  */
 public class EditProductView extends javax.swing.JFrame {
 
-    private int idProducto = 0;
-    private final ProductoDAO productoDAO = new ProductoDAO();
-    private Producto productoActual = null;
+  
     int mouseinX, mouseinY;
     Rescalar escalar = new Rescalar();
-    Usuario u = Session.get();
-    String nombreUsuario = u.getNombre();
-    String rol = u.getRolNombre();
-    int id = u.getIdUsuario();
     LocalDate currentDate = LocalDate.now();
 
     /**
      * Creates new form login
      */
-    public EditProductView(int idProducto) {
+    public EditProductView() {
         initComponents();
         setLocationRelativeTo(null);
-        this.idProducto = idProducto;
+        this.btn_reportes.setVisible(false);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowOpened(java.awt.event.WindowEvent e) {
@@ -580,35 +567,24 @@ public class EditProductView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+        
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView().setVisible(true);
+        new DashboardView("", 1).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView().setVisible(true);
+        new InventoryView("", 1).setVisible(true);
         this.dispose();    }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+       
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        this.dispose();
-        new UsersView().setVisible(true);
+       
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -650,10 +626,7 @@ public class EditProductView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        System.out.println(nombreUsuario);
-        cargarCategorias();
-        cargarProducto();
+      
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_subirFotoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_subirFotoActionPerformed
@@ -677,7 +650,7 @@ public class EditProductView extends javax.swing.JFrame {
     }//GEN-LAST:event_tf_ubicaciónActionPerformed
 
     private void btn_editarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_editarActionPerformed
-        onGuardarCambios();
+     
     }//GEN-LAST:event_btn_editarActionPerformed
 
     private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
@@ -692,245 +665,7 @@ public class EditProductView extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
 
-    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
-    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
-    private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
-        for (int id : idsPermitidos) {
-            if (idRol == id) {
-                return true;
-            }
-        }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
-        return false;
-    }
-
-    private void cargarCategorias() {
-        CategoriaDAO dao = new CategoriaDAO();
-        List<Categoria> cats = dao.findAll();
-
-        DefaultComboBoxModel<Categoria> model = new DefaultComboBoxModel<>();
-        //placeholder
-        model.addElement(new Categoria(0, "— Selecciona categoría —", ""));
-
-        for (Categoria c : cats) {
-            model.addElement(c);
-        }
-        cb_categoria.setModel(model);
-    }
-
-    // Helpers
-    private String t(String s) {
-        return s == null ? "" : s.trim();
-    }
-
-    private TipoProducto parseTipo(String s) {
-        try {
-            return s == null ? null : TipoProducto.valueOf(s.trim());
-        } catch (IllegalArgumentException ex) {
-            return null;
-        }
-    }
-
-    private boolean validarFormulario() {
-        String nombre = t(tf_nombreProducto.getText());
-        String sku = t(tf_sku.getText());
-        String desc = t(ta_descripcion.getText());
-        String tipoStr = (cb_tipo.getSelectedItem() == null) ? "" : cb_tipo.getSelectedItem().toString();
-        TipoProducto tipo = parseTipo(tipoStr);
-        Categoria cat = (Categoria) cb_categoria.getSelectedItem();
-        String uMedida = (cb_unidades.getSelectedItem() == null) ? "" : cb_unidades.getSelectedItem().toString();
-        String ubic = t(tf_ubicación.getText());
-        String codBarras = t(tf_codigoBarras.getText());
-
-        StringBuilder sb = new StringBuilder();
-
-        if (nombre.isEmpty()) {
-            sb.append("• El nombre es obligatorio.\n");
-        }
-        if (sku.isEmpty()) {
-            sb.append("• El SKU es obligatorio.\n");
-        }
-        if (tipo == null) {
-            sb.append("• Selecciona un tipo de producto.\n");
-        }
-        if (cat == null || cat.getIdCategoria() <= 0) {
-            sb.append("• Selecciona una categoría válida.\n");
-        }
-        if (uMedida.isEmpty()) {
-            sb.append("• Selecciona la unidad de medida.\n");
-        }
-
-        if (nombre.length() > 120) {
-            sb.append("• El nombre no debe exceder 120 caracteres.\n");
-        }
-        if (sku.length() > 60) {
-            sb.append("• El SKU no debe exceder 60 caracteres.\n");
-        }
-        if (desc.length() > 500) {
-            sb.append("• La descripción no debe exceder 500 caracteres.\n");
-        }
-        if (codBarras.length() > 80) {
-            sb.append("• El código de barras no debe exceder 80 caracteres.\n");
-        }
-        if (ubic.length() > 120) {
-            sb.append("• La ubicación no debe exceder 120 caracteres.\n");
-        }
-
-        Number n = (Number) spn_cantidad.getValue();
-        int stock = (n == null) ? 0 : n.intValue();
-        if (stock < 0) {
-            sb.append("• La cantidad no puede ser negativa.\n");
-        }
-
-        if (sb.length() > 0) {
-            JOptionPane.showMessageDialog(this, sb.toString(), "Datos incompletos", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        return true;
-    }
-
-    private Producto buildProductoDesdeUI() {
-        Producto p = new Producto();
-
-        p.setNombre(t(tf_nombreProducto.getText()));
-        p.setSku(t(tf_sku.getText()));
-        p.setDescripcion(t(ta_descripcion.getText()));
-
-        String tipoStr = (cb_tipo.getSelectedItem() == null) ? "" : cb_tipo.getSelectedItem().toString();
-        p.setTipo(parseTipo(tipoStr));
-
-        Categoria cat = (Categoria) cb_categoria.getSelectedItem();
-        p.setIdCategoria(cat != null ? cat.getIdCategoria() : 0);
-
-        p.setuMedida((cb_unidades.getSelectedItem() == null) ? "" : cb_unidades.getSelectedItem().toString());
-        p.setCodigoBarras(t(tf_codigoBarras.getText()));
-        p.setUbicacion(t(tf_ubicación.getText()));
-
-        Number n = (Number) spn_cantidad.getValue();
-        p.setStock(n == null ? 0 : n.intValue());
-
-        p.setActivo(true);   // Activo al crear
-        return p;
-    }
-
-    private void limpiarFormulario() {
-        tf_nombreProducto.setText("");
-        tf_sku.setText("");
-        ta_descripcion.setText("");
-        cb_tipo.setSelectedIndex(-1);
-        cb_categoria.setSelectedIndex(0);
-        cb_unidades.setSelectedIndex(-1);
-        tf_codigoBarras.setText("");
-        tf_ubicación.setText("");
-        spn_cantidad.setValue(0);
-    }
-
-    private void cargarProducto() {
-        try {
-            productoActual = productoDAO.findById(idProducto);
-            if (productoActual == null) {
-                JOptionPane.showMessageDialog(this,
-                        "No se encontró el producto con ID: " + idProducto,
-                        "Aviso", JOptionPane.WARNING_MESSAGE);
-                // Regresar al inventario
-                new InventoryView().setVisible(true);
-                dispose();
-                return;
-            }
-
-            // Título y SKU (lo tienes deshabilitado en el diseñador)
-            lbl_title.setText("Editar producto (ID " + idProducto + ")");
-            tf_sku.setText(productoActual.getSku());
-
-            // Texto
-            tf_nombreProducto.setText(n(productoActual.getNombre()));
-            ta_descripcion.setText(n(productoActual.getDescripcion()));
-            tf_codigoBarras.setText(n(productoActual.getCodigoBarras()));
-            tf_ubicación.setText(n(productoActual.getUbicacion()));
-
-            // Tipo (según enum)
-            if (productoActual.getTipo() != null) {
-                cb_tipo.setSelectedItem(productoActual.getTipo().name());
-            } else {
-                cb_tipo.setSelectedIndex(-1);
-            }
-
-            // Categoría: seleccionar por id
-            seleccionarCategoriaEnCombo(productoActual.getIdCategoria());
-
-            // U. Medida
-            if (productoActual.getuMedida() != null) {
-                cb_unidades.setSelectedItem(productoActual.getuMedida());
-            } else {
-                cb_unidades.setSelectedIndex(-1);
-            }
-
-            // Stock
-            spn_cantidad.setValue(productoActual.getStock());
-
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error al cargar el producto:\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private String n(String s) {
-        return s == null ? "" : s;
-    }
-
-    private void seleccionarCategoriaEnCombo(int idCategoria) {
-        if (cb_categoria.getItemCount() == 0) {
-            return;
-        }
-
-        for (int i = 0; i < cb_categoria.getItemCount(); i++) {
-            Categoria c = cb_categoria.getItemAt(i);
-            if (c != null && c.getIdCategoria() == idCategoria) {
-                cb_categoria.setSelectedIndex(i);
-                return;
-            }
-        }
-        // Si no se encontró, deja en placeholder (normalmente índice 0)
-        cb_categoria.setSelectedIndex(0);
-    }
-
-    private void onGuardarCambios() {
-        if (!validarFormulario()) {
-            return;
-        }
-
-        Producto p = buildProductoParaActualizar();
-        try {
-            boolean ok = productoDAO.update(p);
-            if (ok) {
-                JOptionPane.showMessageDialog(this, "Producto actualizado correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                new InventoryView().setVisible(true);
-                dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo actualizar el producto.", "Aviso", JOptionPane.WARNING_MESSAGE);
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error al actualizar:\n" + ex.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private Producto buildProductoParaActualizar() {
-        Producto p = buildProductoDesdeUI();
-        p.setIdProducto(idProducto);
-        p.setActivo(productoActual != null ? productoActual.isActivo() : true);
-        return p;
-    }
-
+ 
     /**
      * @param args the command line arguments
      */
@@ -948,7 +683,7 @@ public class EditProductView extends javax.swing.JFrame {
     private pck_customComponents.CustomButton btn_solicitudes;
     private pck_customComponents.CustomButton btn_subirFoto;
     private pck_customComponents.CustomButton btn_usuarios;
-    private javax.swing.JComboBox<Categoria> cb_categoria;
+    private javax.swing.JComboBox<String> cb_categoria;
     private javax.swing.JComboBox<String> cb_tipo;
     private javax.swing.JComboBox<String> cb_unidades;
     private javax.swing.JLabel imgKintLogo;

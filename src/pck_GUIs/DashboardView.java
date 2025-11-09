@@ -1,18 +1,12 @@
 package pck_GUIs;
 
 import java.awt.Color;
-import static java.awt.Color.WHITE;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.Date;
+import java.time.format.DateTimeFormatter;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
-import javax.swing.table.DefaultTableModel;
-import pck_dao.PrestamoDAO;
-import pck_model.PrestamoRow;
+import pck_model.Prestamo;
 import pck_model.Usuario;
-import pck_service.Session;
 
 /**
  *
@@ -20,22 +14,27 @@ import pck_service.Session;
  */
 public class DashboardView extends javax.swing.JFrame {
 
-    int mouseinX, mouseinY;
-    Rescalar escalar = new Rescalar();
-    Usuario u = Session.get();
-    String nombreUsuario = u.getNombre();
-    String tarea = u.getTarea();
-    String correo = u.getCorreo();
-    String rol = u.getRolNombre();
-    int id = u.getIdUsuario();
-    LocalDate currentDate = LocalDate.now();
+    private int mouseinX, mouseinY;
+    private Rescalar escalar = new Rescalar();
+    private LocalDate currentDate = LocalDate.now();
+    private String nombre;
+    public int idUsuario;
+    private int idRol;
+    private Usuario usuario;
+    private Prestamo prestamo;
 
     /**
      * Creates new form login
      */
-    public DashboardView() {
+    public DashboardView(String nombre, int idUsuario) {
         initComponents();
+        usuario = new Usuario();
+        prestamo = new Prestamo();
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
         setLocationRelativeTo(null);
+        this.btn_reportes.setVisible(false);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowOpened(java.awt.event.WindowEvent e) {
@@ -59,7 +58,9 @@ public class DashboardView extends javax.swing.JFrame {
         lbl_userSVG.addComponentListener(resizeListener);
 
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
-
+        ocultarBotonesSegunRol();
+        buildCard(idUsuario);
+        construirTabla();
     }
 
     /**
@@ -318,6 +319,11 @@ public class DashboardView extends javax.swing.JFrame {
         pan_bg.add(jSeparator1, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 103, 1420, 10));
 
         lbl_nameholder.setFont(new java.awt.Font("Nirmala UI", 1, 18)); // NOI18N
+        lbl_nameholder.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                lbl_nameholderMouseEntered(evt);
+            }
+        });
         pan_bg.add(lbl_nameholder, new org.netbeans.lib.awtextra.AbsoluteConstraints(1010, 40, 80, 40));
 
         lbl_userSVG.setToolTipText("Ver perfil");
@@ -380,10 +386,15 @@ public class DashboardView extends javax.swing.JFrame {
             .addGroup(tarjetaUsuarioLayout.createSequentialGroup()
                 .addGap(24, 24, 24)
                 .addGroup(tarjetaUsuarioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lbl_tarea, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(tarjetaUsuarioLayout.createSequentialGroup()
+                        .addComponent(lbl_rol3, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(204, 204, 204)
+                        .addComponent(lbl_rol4, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(22, 22, 22))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, tarjetaUsuarioLayout.createSequentialGroup()
-                        .addGroup(tarjetaUsuarioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(tarjetaUsuarioLayout.createSequentialGroup()
+                        .addGroup(tarjetaUsuarioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(lbl_tarea, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, tarjetaUsuarioLayout.createSequentialGroup()
                                 .addComponent(lbl_squareAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addGroup(tarjetaUsuarioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -396,18 +407,13 @@ public class DashboardView extends javax.swing.JFrame {
                                         .addComponent(lbl_date, javax.swing.GroupLayout.PREFERRED_SIZE, 248, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(pill_estado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(tarjetaUsuarioLayout.createSequentialGroup()
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, tarjetaUsuarioLayout.createSequentialGroup()
                                 .addGroup(tarjetaUsuarioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                     .addComponent(lbl_cardName, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(lbl_rol2, javax.swing.GroupLayout.DEFAULT_SIZE, 165, Short.MAX_VALUE))
                                 .addGap(95, 95, 95)
                                 .addComponent(lbl_email, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                        .addGap(109, 109, 109))
-                    .addGroup(tarjetaUsuarioLayout.createSequentialGroup()
-                        .addComponent(lbl_rol3, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(204, 204, 204)
-                        .addComponent(lbl_rol4, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(22, 22, 22))
+                        .addGap(131, 131, 131))))
         );
         tarjetaUsuarioLayout.setVerticalGroup(
             tarjetaUsuarioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -495,10 +501,7 @@ public class DashboardView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
@@ -506,7 +509,7 @@ public class DashboardView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView().setVisible(true);
+        new InventoryView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
@@ -519,11 +522,7 @@ public class DashboardView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        this.dispose();
-        new UsersView().setVisible(true);
+
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -565,16 +564,9 @@ public class DashboardView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        lbl_idHolder.setText(String.valueOf(id));
-        lbl_email.setText(correo);
-        lbl_email.setToolTipText(correo);
-        lbl_rol.setText(rol);
-        lbl_tarea.setText(tarea);
-        lbl_date.setText(currentDate.toString());
-        lbl_cardName.setText(nombreUsuario);
-        cargarTablaPrestamos();
-        System.out.println(nombreUsuario);
+        lbl_nameholder.setText(nombre);
+
+
     }//GEN-LAST:event_formWindowActivated
 
     private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
@@ -590,157 +582,49 @@ public class DashboardView extends javax.swing.JFrame {
 
     }//GEN-LAST:event_lbl_logoutMouseClicked
 
+    private void lbl_nameholderMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_nameholderMouseEntered
+        // TODO add your handling code here:
+        lbl_nameholder.setToolTipText(nombre);
+    }//GEN-LAST:event_lbl_nameholderMouseEntered
+
+    private void buildCard(int idUsuario) {
+        lbl_idHolder.setText(usuario.getUserDataById(idUsuario).get(0).toString());
+        lbl_cardName.setText(nombre);
+        lbl_email.setText(usuario.getUserDataById(idUsuario).get(3).toString());
+        lbl_tarea.setText(usuario.getUserDataById(idUsuario).get(6).toString());
+        lbl_rol.setText(usuario.getUserDataById(idUsuario).get(8).toString());
+        lbl_date.setText(currentDate.format(DateTimeFormatter.ISO_DATE));
+    }
+
+    private void construirTabla() {
+        jtable_prestamos.setModel(prestamo.construirTablaDashboard(idUsuario, idRol));
+    }
+
     // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
     //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
     private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
+
         for (int id : idsPermitidos) {
             if (idRol == id) {
                 return true;
             }
         }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
+
         return false;
     }
 
-    private void cargarTablaPrestamos() {
-        try {
-            PrestamoDAO dao = new PrestamoDAO();
-            java.util.List<PrestamoRow> rows;
+    private void ocultarBotonesSegunRol() {
+        if (!requerirRolPorId(1, 2)) {
+            btn_solicitudes.setVisible(false);
+            btn_usuarios.setVisible(false);
+            return;
+        }
 
-            // Regla: Admin (1) y Supervisor (2) ven todas; Técnico (3) solo las suyas
-            int rolId = u.getIdRol();
-            if (rolId == 1 || rolId == 2) {
-                rows = dao.listAll();
-            } else {
-                rows = dao.listByUsuario(u.getIdUsuario());
-            }
-
-            String[] cols = {"Folio", "Producto", "Cantidad", "Estado", "Prioridad", "Creado"};
-            DefaultTableModel model = new DefaultTableModel(null, cols) {
-                @Override
-                public boolean isCellEditable(int r, int c) {
-                    return false;
-                }
-            };
-
-            if (rows == null || rows.isEmpty()) {
-                model.addRow(new Object[]{"— No    —", "hay", "solicitudes", "registradas", "", ""});
-                jtable_prestamos.setModel(model);
-                jtable_prestamos.setAutoCreateRowSorter(false);
-                jtable_prestamos.setRowSelectionAllowed(false);
-                jtable_prestamos.setEnabled(false);
-                javax.swing.table.DefaultTableCellRenderer gray = new javax.swing.table.DefaultTableCellRenderer();
-                gray.setForeground(new java.awt.Color(120, 120, 120));
-                gray.setFont(jtable_prestamos.getFont().deriveFont(java.awt.Font.ITALIC));
-                jtable_prestamos.getColumnModel().getColumn(0).setCellRenderer(gray);
-                return;
-            }
-
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-            for (PrestamoRow r : rows) {
-                model.addRow(new Object[]{
-                    r.getFolio(),
-                    r.getProducto(),
-                    r.getCantidad(),
-                    r.getEstado(),
-                    r.getPrioridad(),
-                    (r.getFechaCreacion() == null ? "" : sdf.format(r.getFechaCreacion()))
-                });
-            }
-
-            jtable_prestamos.setModel(model);
-            jtable_prestamos.setEnabled(true);
-            jtable_prestamos.setRowSelectionAllowed(true);
-            jtable_prestamos.setAutoCreateRowSorter(true);
-            jtable_prestamos.setRowHeight(22);
-            jtable_prestamos.getColumnModel().getColumn(0).setPreferredWidth(110);
-            jtable_prestamos.getColumnModel().getColumn(1).setPreferredWidth(240);
-            jtable_prestamos.getColumnModel().getColumn(2).setPreferredWidth(70);
-            jtable_prestamos.getColumnModel().getColumn(3).setPreferredWidth(100);
-            jtable_prestamos.getColumnModel().getColumn(4).setPreferredWidth(100);
-            jtable_prestamos.getColumnModel().getColumn(5).setPreferredWidth(140);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    "No se pudo cargar la tabla de préstamos.\n" + e.getMessage(),
-                    "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        if (!requerirRolPorId(1)) {
+            btn_usuarios.setVisible(false);
+            return;
         }
     }
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(DashboardView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(DashboardView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(DashboardView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(DashboardView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new DashboardView().setVisible(true);
-            }
-        });
-    }
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pck_customComponents.CustomButton btn_ayuda;

@@ -7,10 +7,7 @@ import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import pck_dao.CategoriaDAO;
-import pck_model.Categoria;
-import pck_model.Usuario;
-import pck_service.Session;
+
 
 /**
  *
@@ -20,12 +17,6 @@ public class NewUserView extends javax.swing.JFrame {
 
     int mouseinX, mouseinY;
     Rescalar escalar = new Rescalar();
-    Usuario u = Session.get();
-    String nombreUsuario = u.getNombre();
-    String tarea = u.getTarea();
-    String correo = u.getCorreo();
-    String rol = u.getRolNombre();
-    int id = u.getIdUsuario();
     LocalDate currentDate = LocalDate.now();
 
     /**
@@ -33,6 +24,8 @@ public class NewUserView extends javax.swing.JFrame {
      */
     public NewUserView() {
         initComponents();
+        this.btn_reportes.setVisible(false);
+
         setLocationRelativeTo(null);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -485,36 +478,25 @@ public class NewUserView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Redirigiendo a gestión de usuarios.");
+      
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
         this.dispose();
-        new DashboardView().setVisible(true);
+        new DashboardView("", 1).setVisible(true);
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
         this.dispose();
-        new InventoryView().setVisible(true);
+        new InventoryView("", 1).setVisible(true);
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        if (!requerirRolPorId(1, 2)) {
-            return;
-        }
-        new RequestsView().setVisible(true);
-        this.dispose();
+        
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-        if (!requerirRolPorId(1)) {
-            return;
-        }
-        this.dispose();
-        new UsersView().setVisible(true);
+       
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -556,8 +538,7 @@ public class NewUserView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombreUsuario);
-        System.out.println(nombreUsuario);
+        
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_generarPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_generarPassActionPerformed
@@ -575,171 +556,9 @@ public class NewUserView extends javax.swing.JFrame {
     }//GEN-LAST:event_checkb_activoActionPerformed
 
     private void btn_crearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_crearActionPerformed
-        onGuardarUsuario();
     }//GEN-LAST:event_btn_crearActionPerformed
 
-    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
-    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
-    private boolean requerirRolPorId(int... idsPermitidos) {
-        if (u == null) {
-            JOptionPane.showMessageDialog(this, "Primero inicia sesión.", "Sesión requerida", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        int idRol = u.getIdRol();
-        for (int id : idsPermitidos) {
-            if (idRol == id) {
-                return true;
-            }
-        }
-        JOptionPane.showMessageDialog(this,
-                "Solo usuarios autorizados pueden acceder a esta función.\nTu rol: " + u.getRolNombre(),
-                "Acceso restringido", JOptionPane.WARNING_MESSAGE);
-        return false;
-    }
-
-    // ======== Validación del formulario ========
-    private boolean validarFormulario() {
-        String nombre = t(tf_nombre.getText());
-        String correo = t(tf_correo.getText());
-        String pass = t(tf_pass.getText());
-        String tarea = t(ta_tarea.getText());
-        java.util.Date fnac = dc_fechaNacimiento.getDate();
-
-        StringBuilder sb = new StringBuilder();
-
-        if (nombre.isEmpty()) {
-            sb.append("• El nombre es obligatorio.\n");
-        }
-        if (nombre.length() > 120) {
-            sb.append("• El nombre no debe exceder 120 caracteres.\n");
-        }
-
-        if (correo.isEmpty()) {
-            sb.append("• El correo es obligatorio.\n");
-        } else if (!correoValido(correo)) {
-            sb.append("• El correo no tiene un formato válido.\n");
-        }
-
-        if (pass.isEmpty()) {
-            sb.append("• La contraseña es obligatoria (puedes usar “Generar”).\n");
-        } else if (pass.length() < 6) {
-            sb.append("• La contraseña debe tener al menos 6 caracteres.\n");
-        }
-
-        if (tarea.length() > 600) {
-            sb.append("• La tarea no debe exceder 600 caracteres.\n");
-        }
-
-        if (fnac != null) {
-            // Evitar fechas futuras
-            if (fnac.after(new java.util.Date())) {
-                sb.append("• La fecha de nacimiento no puede ser futura.\n");
-            }
-        }
-
-        if (sb.length() > 0) {
-            JOptionPane.showMessageDialog(this, sb.toString(), "Datos incompletos", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-        return true;
-    }
-
-    // ======== Construir el Usuario desde la UI ========
-    private pck_model.Usuario buildUsuarioDesdeUI() {
-        pck_model.Usuario nuevo = new pck_model.Usuario();
-
-        nuevo.setNombre(t(tf_nombre.getText()));
-        nuevo.setCorreo(t(tf_correo.getText()));
-        nuevo.setIdRol(rolSeleccionadoId());
-        nuevo.setActivo(checkb_activo.isSelected());
-        nuevo.setTarea(t(ta_tarea.getText()));
-
-        // Hash de la contraseña para el campo contrasena_hash
-        String passPlano = t(tf_pass.getText());
-        nuevo.setContrasenaHash(hashSHA256(passPlano));
-
-        // Fecha de nacimiento (puede ser null)
-        java.util.Date fnac = dc_fechaNacimiento.getDate();
-        nuevo.setFechaNacimiento(toSqlDate(fnac));
-
-        return nuevo;
-    }
-
-    // ======== Guardar en BD ========
-    private void onGuardarUsuario() {
-        if (!validarFormulario()) {
-            return;
-        }
-
-        pck_model.Usuario nuevo = buildUsuarioDesdeUI();
-        pck_dao.UsuarioDAO dao = new pck_dao.UsuarioDAO();
-
-        try {
-            boolean ok = dao.insert(nuevo);
-            if (ok) {
-                JOptionPane.showMessageDialog(this, "Usuario creado correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                // Limpia y vuelve a la lista
-                tf_nombre.setText("");
-                tf_correo.setText("");
-                tf_pass.setText("");
-                ta_tarea.setText("");
-                checkb_activo.setSelected(true);
-                dc_fechaNacimiento.setDate(null);
-
-                this.dispose();
-                new UsersView().setVisible(true);
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo crear el usuario.", "Aviso", JOptionPane.WARNING_MESSAGE);
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Error al crear el usuario:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    // ======== Helpers básicos ========
-    private String t(String s) {
-        return s == null ? "" : s.trim();
-    }
-
-    private boolean correoValido(String correo) {
-        // Regex simple 
-        return correo != null && correo.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-    }
-
-    private int rolSeleccionadoId() {
-
-        String rolSel = (String) cb_rol.getSelectedItem();
-        if (rolSel == null) {
-            return 3; // por defecto técnico
-        }
-        rolSel = rolSel.trim().toUpperCase();
-        if (rolSel.startsWith("ADMIN")) {
-            return 1;
-        }
-        if (rolSel.startsWith("SUPERV")) {
-            return 2;
-        }
-        return 3; // Técnico
-    }
-
-    private String hashSHA256(String texto) {
-        try {
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(texto.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : hash) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            return texto;
-        }
-    }
-
-    private java.sql.Date toSqlDate(java.util.Date d) {
-        return (d == null) ? null : new java.sql.Date(d.getTime());
-    }
-
+ 
     /**
      * @param args the command line arguments
      */
