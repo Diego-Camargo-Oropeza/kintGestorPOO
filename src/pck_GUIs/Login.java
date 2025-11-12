@@ -289,7 +289,6 @@ public class Login extends javax.swing.JFrame {
         pan_background.add(cb_showPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 350, 150, 30));
 
         tf_showPass.setEditable(false);
-        tf_showPass.setEnabled(false);
         tf_showPass.setFont(new java.awt.Font("Nirmala UI", 0, 14)); // NOI18N
         tf_showPass.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

@@ -56,6 +56,7 @@ public class DashboardView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
+        lbl_nameholder.setText(nombre);
 
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
         ocultarBotonesSegunRol();
@@ -517,12 +518,16 @@ public class DashboardView extends javax.swing.JFrame {
         if (!requerirRolPorId(1, 2)) {
             return;
         }
-        new RequestsView().setVisible(true);
+        new RequestsView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-
+        if (!requerirRolPorId(1, 2)) {
+            return;
+        }
+        new UsersView(nombre, idUsuario).setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -564,7 +569,6 @@ public class DashboardView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        lbl_nameholder.setText(nombre);
 
 
     }//GEN-LAST:event_formWindowActivated

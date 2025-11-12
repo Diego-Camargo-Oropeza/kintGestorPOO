@@ -7,6 +7,8 @@ import java.time.LocalDate;
 import java.util.List;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
+import pck_model.Prestamo;
+import pck_model.Usuario;
 
 /**
  *
@@ -16,13 +18,22 @@ public class UsersView extends javax.swing.JFrame {
 
     private int mouseinX, mouseinY;
     private Rescalar escalar = new Rescalar();
-    private LocalDate currentDate = LocalDate.now();
+    private String nombre;
+    public int idUsuario;
+    private int idRol;
+    private Usuario usuario;
+    private Prestamo prestamo;
 
     /**
      * Creates new form login
      */
-    public UsersView() {
+    public UsersView(String nombre, int idUsuario) {
         initComponents();
+        usuario = new Usuario();
+        prestamo = new Prestamo();
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
         this.btn_reportes.setVisible(false);
         setLocationRelativeTo(null);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -45,6 +56,9 @@ public class UsersView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
+        ocultarBotonesSegunRol();
+        construirTablaUsuarios();
+        lbl_nameholder.setText(nombre);
 
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
 
@@ -438,7 +452,7 @@ public class UsersView extends javax.swing.JFrame {
 
     private void btn_crearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_crearActionPerformed
         this.dispose();
-        new NewUserView().setVisible(true);
+        new NewUserView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_crearActionPerformed
 
     private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
@@ -453,38 +467,34 @@ public class UsersView extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
+    private void construirTablaUsuarios() {
+        jtable_usuarios.setModel(usuario.construirTablaUsuarios());
+    }
+
+    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
+    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
+    private boolean requerirRolPorId(int... idsPermitidos) {
+
+        for (int id : idsPermitidos) {
+            if (idRol == id) {
+                return true;
             }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(UsersView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(UsersView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(UsersView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(UsersView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new UsersView().setVisible(true);
-            }
-        });
+
+        return false;
+    }
+
+    private void ocultarBotonesSegunRol() {
+        if (!requerirRolPorId(1, 2)) {
+            btn_solicitudes.setVisible(false);
+            btn_usuarios.setVisible(false);
+            return;
+        }
+
+        if (!requerirRolPorId(1)) {
+            btn_usuarios.setVisible(false);
+            return;
+        }
     }
 
 

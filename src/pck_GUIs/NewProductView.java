@@ -1,15 +1,9 @@
 package pck_GUIs;
 
 import java.awt.Color;
-import static java.awt.Color.WHITE;
-import java.sql.SQLException;
-import java.time.LocalDate;
-import java.util.Date;
-import java.util.List;
-import javax.swing.DefaultComboBoxModel;
+
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
 import pck_model.Producto;
 import pck_model.Usuario;
 
@@ -618,7 +612,11 @@ public class NewProductView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-
+        if (!requerirRolPorId(1, 2)) {
+            return;
+        }
+        new UsersView(nombre, idUsuario).setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed

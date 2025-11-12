@@ -1,15 +1,11 @@
 package pck_GUIs;
 
 import java.awt.Color;
-import static java.awt.Color.WHITE;
-import java.sql.SQLException;
-import java.time.LocalDate;
-import java.util.Date;
-import java.util.List;
-import javax.swing.DefaultComboBoxModel;
+
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-
+import pck_model.Producto;
+import pck_model.Usuario;
 
 /**
  *
@@ -17,18 +13,33 @@ import javax.swing.JOptionPane;
  */
 public class EditProductView extends javax.swing.JFrame {
 
-  
-    int mouseinX, mouseinY;
-    Rescalar escalar = new Rescalar();
-    LocalDate currentDate = LocalDate.now();
+    private int mouseinX, mouseinY;
+    private Rescalar escalar = new Rescalar();
+    private String nombre;
+    private Producto producto;
+    private int idUsuario;
+    private int idRol;
+    private int idProducto;
+    private Usuario usuario;
 
     /**
      * Creates new form login
      */
-    public EditProductView() {
+    public EditProductView(int idProducto, int idUsuario, String nombre) {
         initComponents();
+        producto = new Producto();
+        usuario = new Usuario();
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
+        this.idProducto = idProducto;
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
         setLocationRelativeTo(null);
         this.btn_reportes.setVisible(false);
+
+        for (int i = 0; i < producto.getCategorias().size(); i++) {
+            cb_categoria.addItem(producto.getCategorias().get(i));
+        }
+
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowOpened(java.awt.event.WindowEvent e) {
@@ -49,9 +60,11 @@ public class EditProductView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
-
+        llenarFormulario();
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
 
+        ocultarBotonesSegunRol();
+        lbl_nameholder.setText(nombre);
     }
 
     /**
@@ -99,9 +112,11 @@ public class EditProductView extends javax.swing.JFrame {
         jLabel7 = new javax.swing.JLabel();
         tf_codigoBarras = new pck_customComponents.RoundedTextField();
         jLabel8 = new javax.swing.JLabel();
-        tf_ubicación = new pck_customComponents.RoundedTextField();
+        tf_ubicacion = new pck_customComponents.RoundedTextField();
         jLabel9 = new javax.swing.JLabel();
         spn_cantidad = new javax.swing.JSpinner();
+        jLabel10 = new javax.swing.JLabel();
+        tf_marca = new pck_customComponents.RoundedTextField();
         roundedPanel2 = new pck_customComponents.RoundedPanel();
         lbl_imagen = new javax.swing.JLabel();
         btn_subirFoto = new pck_customComponents.CustomButton();
@@ -209,11 +224,6 @@ public class EditProductView extends javax.swing.JFrame {
         lbl_logout.setText("📲 Cerrar Sesión");
         lbl_logout.setToolTipText("Cerrar sesión actual");
         lbl_logout.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        lbl_logout.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                lbl_logoutMouseClicked(evt);
-            }
-        });
 
         javax.swing.GroupLayout pan_menuLatIzqLayout = new javax.swing.GroupLayout(pan_menuLatIzq);
         pan_menuLatIzq.setLayout(pan_menuLatIzqLayout);
@@ -282,7 +292,7 @@ public class EditProductView extends javax.swing.JFrame {
 
         lbl_navegador.setFont(new java.awt.Font("Nirmala UI", 1, 12)); // NOI18N
         lbl_navegador.setForeground(new java.awt.Color(0, 0, 0));
-        lbl_navegador.setText("Inventario  / Editar Producto");
+        lbl_navegador.setText("Inventario  /  Editar Producto");
         pan_cabecera.add(lbl_navegador, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 0, 440, 30));
 
         lbl_icon.setFont(new java.awt.Font("Segoe UI Symbol", 1, 12)); // NOI18N
@@ -319,6 +329,11 @@ public class EditProductView extends javax.swing.JFrame {
         pan_bg.add(jSeparator1, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 103, 1420, 10));
 
         lbl_nameholder.setFont(new java.awt.Font("Nirmala UI", 1, 18)); // NOI18N
+        lbl_nameholder.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                lbl_nameholderMouseEntered(evt);
+            }
+        });
         pan_bg.add(lbl_nameholder, new org.netbeans.lib.awtextra.AbsoluteConstraints(1010, 40, 80, 40));
 
         lbl_userSVG.setToolTipText("Ver perfil");
@@ -327,7 +342,7 @@ public class EditProductView extends javax.swing.JFrame {
 
         lbl_title.setFont(new java.awt.Font("Nirmala UI", 1, 18)); // NOI18N
         lbl_title.setForeground(new java.awt.Color(0, 0, 0));
-        lbl_title.setText("Formulario de edición");
+        lbl_title.setText("Formulario de alta");
         pan_bg.add(lbl_title, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 140, 240, 40));
 
         jLabel1.setFont(new java.awt.Font("Nirmala UI", 1, 14)); // NOI18N
@@ -345,7 +360,6 @@ public class EditProductView extends javax.swing.JFrame {
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("SKU");
 
-        tf_sku.setEnabled(false);
         tf_sku.setFont(new java.awt.Font("Nirmala UI", 0, 12)); // NOI18N
         tf_sku.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -393,18 +407,29 @@ public class EditProductView extends javax.swing.JFrame {
         jLabel8.setForeground(new java.awt.Color(0, 0, 0));
         jLabel8.setText("Ubicación física");
 
-        tf_ubicación.addActionListener(new java.awt.event.ActionListener() {
+        tf_ubicacion.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                tf_ubicaciónActionPerformed(evt);
+                tf_ubicacionActionPerformed(evt);
             }
         });
 
         jLabel9.setFont(new java.awt.Font("Nirmala UI", 1, 14)); // NOI18N
         jLabel9.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel9.setText("Stock");
+        jLabel9.setText("Cantidad incial");
 
         spn_cantidad.setFont(new java.awt.Font("Nirmala UI", 0, 12)); // NOI18N
-        spn_cantidad.setModel(new javax.swing.SpinnerNumberModel(0, 0, 1000, 1));
+        spn_cantidad.setModel(new javax.swing.SpinnerNumberModel(0, 0, 100, 1));
+
+        jLabel10.setFont(new java.awt.Font("Nirmala UI", 1, 14)); // NOI18N
+        jLabel10.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel10.setText("Marca");
+
+        tf_marca.setFont(new java.awt.Font("Nirmala UI", 0, 12)); // NOI18N
+        tf_marca.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                tf_marcaActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout roundedPanel1Layout = new javax.swing.GroupLayout(roundedPanel1);
         roundedPanel1.setLayout(roundedPanel1Layout);
@@ -414,47 +439,52 @@ public class EditProductView extends javax.swing.JFrame {
                 .addGap(28, 28, 28)
                 .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel3)
-                    .addComponent(tf_nombreProducto, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel1)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 515, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(roundedPanel1Layout.createSequentialGroup()
-                        .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(tf_sku, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel2))
+                        .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(tf_sku, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
+                            .addComponent(jLabel2)
+                            .addComponent(jLabel1)
+                            .addComponent(tf_nombreProducto, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addGap(18, 18, 18)
                         .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel10)
                             .addComponent(jLabel7)
-                            .addComponent(tf_codigoBarras, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(tf_codigoBarras, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
+                            .addComponent(tf_marca, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                     .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addGroup(roundedPanel1Layout.createSequentialGroup()
-                            .addComponent(tf_ubicación, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                            .addComponent(spn_cantidad))
                         .addGroup(javax.swing.GroupLayout.Alignment.LEADING, roundedPanel1Layout.createSequentialGroup()
-                            .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(roundedPanel1Layout.createSequentialGroup()
+                            .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, roundedPanel1Layout.createSequentialGroup()
                                     .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                         .addComponent(cb_tipo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addComponent(jLabel4))
                                     .addGap(18, 18, 18)
                                     .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                         .addComponent(jLabel5)
-                                        .addComponent(cb_categoria, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                .addComponent(jLabel8))
-                            .addGap(18, 18, 18)
+                                        .addComponent(cb_categoria, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(tf_ubicacion, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel8, javax.swing.GroupLayout.Alignment.LEADING))
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 12, Short.MAX_VALUE)
                             .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel9)
-                                .addComponent(jLabel6)
-                                .addComponent(cb_unidades, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                .addComponent(cb_unidades, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel9)
+                                    .addComponent(spn_cantidad, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 515, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(24, Short.MAX_VALUE))
         );
         roundedPanel1Layout.setVerticalGroup(
             roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(roundedPanel1Layout.createSequentialGroup()
                 .addGap(28, 28, 28)
-                .addComponent(jLabel1)
+                .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(jLabel10))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(tf_nombreProducto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(tf_nombreProducto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tf_marca, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(roundedPanel1Layout.createSequentialGroup()
@@ -474,22 +504,22 @@ public class EditProductView extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(cb_tipo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(roundedPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel5)
+                        .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel5)
+                            .addComponent(jLabel6))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cb_categoria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(roundedPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel6)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cb_unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(18, 18, 18)
+                        .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(cb_categoria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cb_unidades, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel8)
                     .addComponent(jLabel9))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(roundedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(tf_ubicación, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(spn_cantidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(122, Short.MAX_VALUE))
+                    .addComponent(spn_cantidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tf_ubicacion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(128, Short.MAX_VALUE))
         );
 
         pan_bg.add(roundedPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 180, 590, 580));
@@ -536,7 +566,7 @@ public class EditProductView extends javax.swing.JFrame {
         lbl_username1.setText("Usuario:");
         pan_bg.add(lbl_username1, new org.netbeans.lib.awtextra.AbsoluteConstraints(930, 40, 80, 40));
 
-        btn_editar.setText("Editar Producto");
+        btn_editar.setText("Confirmar edición");
         btn_editar.setToolTipText("Click para ir al Panel Principal");
         btn_editar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btn_editar.setOver(true);
@@ -546,7 +576,7 @@ public class EditProductView extends javax.swing.JFrame {
                 btn_editarActionPerformed(evt);
             }
         });
-        pan_bg.add(btn_editar, new org.netbeans.lib.awtextra.AbsoluteConstraints(1040, 120, 140, 40));
+        pan_bg.add(btn_editar, new org.netbeans.lib.awtextra.AbsoluteConstraints(1030, 120, 150, 40));
 
         getContentPane().add(pan_bg, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1200, 800));
 
@@ -567,24 +597,28 @@ public class EditProductView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView("", 1).setVisible(true);
+        new DashboardView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView("", 1).setVisible(true);
+        new InventoryView(nombre, idUsuario).setVisible(true);
         this.dispose();    }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-       
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-       
+        if (!requerirRolPorId(1, 2)) {
+            return;
+        }
+        new UsersView(nombre, idUsuario).setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -626,7 +660,7 @@ public class EditProductView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-      
+
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_subirFotoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_subirFotoActionPerformed
@@ -645,32 +679,165 @@ public class EditProductView extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_tf_codigoBarrasActionPerformed
 
-    private void tf_ubicaciónActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tf_ubicaciónActionPerformed
+    private void tf_ubicacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tf_ubicacionActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_tf_ubicaciónActionPerformed
+    }//GEN-LAST:event_tf_ubicacionActionPerformed
 
     private void btn_editarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_editarActionPerformed
-     
+        this.validarCrearProducto();
     }//GEN-LAST:event_btn_editarActionPerformed
 
-    private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
+    private void tf_marcaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tf_marcaActionPerformed
         // TODO add your handling code here:
-        int aux;
-        aux = JOptionPane.showConfirmDialog(this, "¿Desea cerrar sesión?", "Confirmación", JOptionPane.YES_NO_OPTION);
-        if (aux == JOptionPane.YES_OPTION) {
-            this.dispose();
-            new Login().setVisible(true);
-        } else if (aux == JOptionPane.NO_OPTION) {
+    }//GEN-LAST:event_tf_marcaActionPerformed
+
+    private void lbl_nameholderMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_nameholderMouseEntered
+        lbl_nameholder.setToolTipText(nombre);
+    }//GEN-LAST:event_lbl_nameholderMouseEntered
+
+    private void validarCrearProducto() {
+        String nombre, marca, sku, codigoBarras, descripcion, tipo = null, categoria = null, unidad = null, uFisica;
+        int stock, res;
+        boolean valido = true;
+
+        nombre = tf_nombreProducto.getText();
+
+        if (nombre.trim().isBlank() || nombre.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "El nombre no puede estar vacío", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            tf_nombreProducto.requestFocus();
+        }
+
+        marca = tf_marca.getText();
+
+        if (marca.trim().isBlank() || marca.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "La marca no puede estár vacía", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            tf_marca.requestFocus();
+        }
+
+        sku = tf_sku.getText();
+
+        if (!regexSKUBarcode(sku)) {
+            JOptionPane.showMessageDialog(this, "Revise el formato del SKU, el contenido debe de ser numérico 0-9", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            tf_sku.requestFocus();
+        }
+
+        codigoBarras = tf_codigoBarras.getText();
+
+        if (!regexSKUBarcode(codigoBarras)) {
+            JOptionPane.showMessageDialog(this, "Revise el formato del Código de barras, el contenido debe de ser numérico 0-9", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            tf_codigoBarras.requestFocus();
+        }
+
+        descripcion = ta_descripcion.getText();
+
+        try {
+            tipo = cb_tipo.getSelectedItem().toString();
+        } catch (NullPointerException e) {
+            JOptionPane.showMessageDialog(this, "Seleccione un tipo de producto por favor", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            cb_tipo.requestFocus();
+        }
+
+        try {
+            categoria = cb_categoria.getSelectedItem().toString();
+        } catch (NullPointerException e) {
+            JOptionPane.showMessageDialog(this, "Seleccione una categoria de producto", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            cb_categoria.requestFocus();
+        }
+
+        try {
+            unidad = cb_unidades.getSelectedItem().toString();
+        } catch (NullPointerException e) {
+            JOptionPane.showMessageDialog(this, "Seleccione una unidad de medida para el producto", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            cb_unidades.requestFocus();
+        }
+
+        uFisica = tf_ubicacion.getText();
+
+        if (uFisica.trim().isBlank() || uFisica.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor, indique la ubicación física en el almacén del producto", "Error", JOptionPane.ERROR_MESSAGE);
+            valido = false;
+            tf_ubicacion.requestFocus();
+        }
+
+        Number n = (Number) spn_cantidad.getValue();
+        stock = (n == null) ? 0 : n.intValue();
+        if (stock < 0) {
+            valido = false;
+        }
+
+        if (valido) {
+            res = producto.editarProducto(sku, nombre, descripcion, tipo, marca, categoria, unidad, codigoBarras, stock, uFisica, idProducto);
+            if (res > 0) {
+                JOptionPane.showMessageDialog(this, "Producto actualizado correctamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                this.dispose();
+                new InventoryView(nombre, idUsuario);
+            }
+
+        }
+
+    }
+
+    private void llenarFormulario() {
+
+        tf_sku.setText(producto.getDatosById(idProducto).get(1).toString());
+        tf_nombreProducto.setText(producto.getDatosById(idProducto).get(2).toString());
+        ta_descripcion.setText(producto.getDatosById(idProducto).get(3).toString());
+        cb_tipo.setSelectedItem(producto.getDatosById(idProducto).get(4).toString());
+        tf_marca.setText(producto.getDatosById(idProducto).get(5).toString());
+        cb_categoria.setSelectedItem(producto.getDatosById(idProducto).get(6).toString());
+        cb_unidades.setSelectedItem(producto.getDatosById(idProducto).get(7).toString());
+        spn_cantidad.setValue(Integer.parseInt(producto.getDatosById(idProducto).get(8).toString()));
+        tf_ubicacion.setText(producto.getDatosById(idProducto).get(9).toString());
+        tf_codigoBarras.setText(producto.getDatosById(idProducto).get(10).toString());
+    }
+
+    private void limpiarFormulario() {
+        tf_nombreProducto.setText("");
+        tf_marca.setText("");
+        tf_sku.setText("");
+        tf_codigoBarras.setText("");
+        tf_ubicacion.setText("");
+        ta_descripcion.setText("");
+        cb_tipo.setSelectedIndex(0);
+        cb_categoria.setSelectedIndex(0);
+        cb_unidades.setSelectedIndex(0);
+        spn_cantidad.setValue(0);
+    }
+
+    private void ocultarBotonesSegunRol() {
+        if (!requerirRolPorId(1, 2)) {
+            btn_solicitudes.setVisible(false);
+            btn_usuarios.setVisible(false);
             return;
         }
-    }//GEN-LAST:event_lbl_logoutMouseClicked
 
- 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
+        if (!requerirRolPorId(1)) {
+            btn_usuarios.setVisible(false);
+            return;
+        }
+    }
 
+    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
+    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
+    private boolean requerirRolPorId(int... idsPermitidos) {
+
+        for (int id : idsPermitidos) {
+            if (idRol == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean regexSKUBarcode(String param) {
+        return !param.isEmpty() && param.matches("^[0-9]*$");
     }
 
 
@@ -688,6 +855,7 @@ public class EditProductView extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cb_unidades;
     private javax.swing.JLabel imgKintLogo;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -716,8 +884,9 @@ public class EditProductView extends javax.swing.JFrame {
     private javax.swing.JSpinner spn_cantidad;
     private pck_customComponents.RoundedTextArea ta_descripcion;
     private pck_customComponents.RoundedTextField tf_codigoBarras;
+    private pck_customComponents.RoundedTextField tf_marca;
     private pck_customComponents.RoundedTextField tf_nombreProducto;
     private pck_customComponents.RoundedTextField tf_sku;
-    private pck_customComponents.RoundedTextField tf_ubicación;
+    private pck_customComponents.RoundedTextField tf_ubicacion;
     // End of variables declaration//GEN-END:variables
 }

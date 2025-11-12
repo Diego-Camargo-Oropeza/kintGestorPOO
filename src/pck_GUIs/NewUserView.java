@@ -3,11 +3,14 @@ package pck_GUIs;
 import java.awt.Color;
 import static java.awt.Color.WHITE;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-
+import pck_model.Prestamo;
+import pck_model.Usuario;
+import pck_security.HashUtil;
 
 /**
  *
@@ -18,12 +21,20 @@ public class NewUserView extends javax.swing.JFrame {
     int mouseinX, mouseinY;
     Rescalar escalar = new Rescalar();
     LocalDate currentDate = LocalDate.now();
+    private String nombre;
+    public int idUsuario;
+    private int idRol;
+    private Usuario usuario;
 
     /**
      * Creates new form login
      */
-    public NewUserView() {
+    public NewUserView(String nombre, int idUsuario) {
         initComponents();
+        usuario = new Usuario();
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
         this.btn_reportes.setVisible(false);
 
         setLocationRelativeTo(null);
@@ -47,7 +58,7 @@ public class NewUserView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
-
+        lbl_nameholder.setText(nombre);
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
 
     }
@@ -478,25 +489,29 @@ public class NewUserView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-      
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
         this.dispose();
-        new DashboardView("", 1).setVisible(true);
+        new DashboardView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
         this.dispose();
-        new InventoryView("", 1).setVisible(true);
+        new InventoryView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-        
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-       
+        if (!requerirRolPorId(1, 2)) {
+            return;
+        }
+        new UsersView(nombre, idUsuario).setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -538,7 +553,7 @@ public class NewUserView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        
+
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_generarPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_generarPassActionPerformed
@@ -556,40 +571,122 @@ public class NewUserView extends javax.swing.JFrame {
     }//GEN-LAST:event_checkb_activoActionPerformed
 
     private void btn_crearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_crearActionPerformed
+        validarCrearUsuario();
     }//GEN-LAST:event_btn_crearActionPerformed
 
- 
     /**
-     * @param args the command line arguments
+     * Valida todos los campos del formulario de creación de usuario. Si un
+     * campo es inválido, muestra un mensaje y detiene la ejecución. Si todo es
+     * válido, procede a insertar el usuario.
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(NewUserView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(NewUserView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(NewUserView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(NewUserView.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+    private void validarCrearUsuario() {
+
+        final String NOMBRE_REGEX = "^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\\s'-]+$";
+        final String EMAIL_REGEX = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$";
+
+        String nombre = tf_nombre.getText();
+        String rol = (cb_rol.getSelectedItem() != null) ? cb_rol.getSelectedItem().toString() : null;
+        String correo = tf_correo.getText();
+        String passUnhashed = tf_pass.getText();
+        boolean estado = checkb_activo.isSelected();
+        String tarea = ta_tarea.getText();
+        Date fechaNacimiento = dc_fechaNacimiento.getDate();
+        boolean valido = true;
+
+        if (nombre.trim().isBlank()) {
+            JOptionPane.showMessageDialog(this, "El nombre no puede estar vacío.", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            tf_nombre.requestFocus();
+            valido = false;
         }
-        //</editor-fold>
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new NewUserView().setVisible(true);
+        if (!nombre.matches(NOMBRE_REGEX)) {
+            JOptionPane.showMessageDialog(this, "El nombre solo puede contener letras, espacios, guiones (-) o apóstrofes (').", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            tf_nombre.requestFocus();
+            valido = false;
+        }
+
+        if (rol == null) {
+            JOptionPane.showMessageDialog(this, "Debe seleccionar un rol.", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            cb_rol.requestFocus();
+            valido = false;
+
+        }
+
+        if (correo.trim().isBlank()) {
+            JOptionPane.showMessageDialog(this, "El correo no puede estar vacío.", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            tf_correo.requestFocus();
+            valido = false;
+
+        }
+        if (!correo.matches(EMAIL_REGEX)) {
+            JOptionPane.showMessageDialog(this, "El formato del correo no es válido", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            tf_correo.requestFocus();
+            valido = false;
+
+        }
+
+        if (passUnhashed.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "La contraseña no puede estar vacía.", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            tf_pass.requestFocus();
+            valido = false;
+
+        }
+        if (passUnhashed.length() < 8) {
+            JOptionPane.showMessageDialog(this, "La contraseña debe tener al menos 8 caracteres.", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            tf_pass.requestFocus();
+            valido = false;
+
+        }
+
+        if (fechaNacimiento == null) {
+            JOptionPane.showMessageDialog(this, "Debe seleccionar la fecha de nacimiento.", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            dc_fechaNacimiento.requestFocus();
+            valido = false;
+            return;
+
+        }
+
+        LocalDate bday = fechaNacimiento.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate today = LocalDate.now();
+
+        LocalDate majorityDate = today.minusYears(18);
+
+        if (bday.isAfter(majorityDate)) {
+            JOptionPane.showMessageDialog(this, "El usuario debe ser mayor de 18 años.", "Error de Validación", JOptionPane.WARNING_MESSAGE);
+            dc_fechaNacimiento.requestFocus();
+            valido = false;
+
+        }
+
+        String passHashed = HashUtil.sha256Hex(passUnhashed);
+
+        if (valido) {
+            int res = usuario.insertUsuario(idRol, nombre, correo, passHashed, estado, tarea, toSqlDate(fechaNacimiento));
+            if (res > 0) {
+                JOptionPane.showMessageDialog(this, "Usuario creado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
             }
-        });
+        }
+
+    }
+
+    // Autorizacion por ID de rol, la sintaxis de ... hace referencia a un parámetro multivariable, para que pueda poner desde 0...* argumentos
+    //útil ya que en lugar de mandar a llamar la función y hacer 3 combinaciones diferentes de arreglos enteros, mejor paso directamente las constantes
+    private boolean requerirRolPorId(int... idsPermitidos) {
+
+        for (int id : idsPermitidos) {
+            if (idRol == id) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // java.util.Date a java.sql.Date
+    private java.sql.Date toSqlDate(java.util.Date d) {
+        if (d == null) {
+            return null;
+        }
+        return new java.sql.Date(d.getTime());
     }
 
 

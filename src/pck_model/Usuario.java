@@ -14,6 +14,102 @@ public class Usuario {
     private final String SELECT_JOIN_ROL = "SELECT u.id_usuario, u.id_rol, u.nombre, u.correo, u.contrasena_hash, "
             + "u.activo, u.tarea, u.fecha_nacimiento, r.nombre AS rol_nombre "
             + " FROM usuario u INNER JOIN rol r ON r.id_rol = u.id_rol ";
+    private final String INSERT_USUARIO = "INSERT INTO usuario (id_rol, nombre, correo, contrasena_hash, activo, tarea, fecha_nacimiento) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+   
+
+    public DefaultTableModel setTitulosUsuariosView() {
+        dtm = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        dtm.addColumn("ID");
+        dtm.addColumn("Nombre");
+        dtm.addColumn("Rol");
+        dtm.addColumn("Correo");
+        dtm.addColumn("Estado");
+        dtm.addColumn("Tarea");
+        dtm.addColumn("Fecha de Nacimiento");
+
+        return dtm;
+    }
+
+    public DefaultTableModel construirTablaUsuarios() {
+        Object[] row = new Object[7];
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        String estado;
+        try {
+            this.setTitulosUsuariosView();
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(SELECT_JOIN_ROL);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                row[0] = rs.getInt("u.id_usuario");
+                row[1] = rs.getString("u.nombre");
+                row[2] = rs.getString("rol_nombre");
+                row[3] = rs.getString("u.correo");
+                if (rs.getBoolean("u.activo") == true) {
+                    estado = "Activo";
+                } else {
+                    estado = "Inactivo";
+                }
+                row[4] = estado;
+                row[5] = rs.getString("u.tarea");
+                row[6] = rs.getDate("u.fecha_nacimiento");
+                dtm.addRow(row);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return dtm;
+    }
+
+    public int insertUsuario(int id_rol, String nombre, String correo, String contrasena_hash, Boolean activo, String tarea, Date fecha_nacimiento) {
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        int res = Integer.MAX_VALUE;
+
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(INSERT_USUARIO);
+            ps.setInt(1, id_rol);
+            ps.setString(2, nombre);
+            ps.setString(3, correo);
+            ps.setString(4, contrasena_hash);
+            ps.setBoolean(5, activo);
+            ps.setString(6, tarea);
+            ps.setDate(7, fecha_nacimiento);
+            res = ps.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return res;
+    }
 
     public ArrayList<Object> getUserDataById(int id_usuario) {
         final String GET_DATA = SELECT_JOIN_ROL + " WHERE id_usuario = ?";
@@ -54,6 +150,28 @@ public class Usuario {
 
         } catch (SQLException e) {
             e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (ps != null) {
+                    ps.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            try {
+                if (cnx != null) {
+                    cnx.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
         }
 
         return dataList;

@@ -1,7 +1,11 @@
 package pck_GUIs;
 
+import com.toedter.calendar.JDateChooser;
 import java.awt.Color;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
+import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import pck_model.Producto;
@@ -53,12 +57,17 @@ public class InventoryView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
-        
+
         lbl_nameholder.setText(nombre);
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
         ocultarBotonesSegunRol();
         construirTablaProductos();
         construirTarjetaCuenta();
+        if (requerirRolPorId(1, 2)) {
+            configurarEventoAdminSupervisor();
+        } else {
+            configurarEventoTecnico();
+        }
     }
 
     /**
@@ -651,7 +660,11 @@ public class InventoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-
+        if (!requerirRolPorId(1, 2)) {
+            return;
+        }
+        new UsersView(nombre, idUsuario).setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -694,6 +707,7 @@ public class InventoryView extends javax.swing.JFrame {
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
 
+        construirTablaProductos();
 
     }//GEN-LAST:event_formWindowActivated
 
@@ -780,6 +794,142 @@ public class InventoryView extends javax.swing.JFrame {
             }
         }
         return false;
+    }
+
+    private void configurarEventoAdminSupervisor() {
+
+        jtable_productos.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int rowSelected;
+                // Comprobar si es un doble clic
+                if (e.getClickCount() == 2) {
+                    rowSelected = jtable_productos.getSelectedRow();
+                    int id = Integer.parseInt(jtable_productos.getValueAt(rowSelected, 0).toString());
+                    new AdminProductConsult(id, nombre, idUsuario).setVisible(true);
+                }
+            }
+        });
+
+    }
+
+    private void configurarEventoTecnico() {
+        jtable_productos.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int rowSelected;
+                if (e.getClickCount() == 2) {
+                    rowSelected = jtable_productos.getSelectedRow();
+                    if (rowSelected < 0) {
+                        return;
+                    }
+
+                    int id = Integer.parseInt(jtable_productos.getValueAt(rowSelected, 0).toString());
+                    String cantS;
+                    int cant;
+                    int stockDisponible = producto.getSotckById(id);
+
+                    boolean invalid = false;
+                    do {
+                        cant = 0;
+                        cantS = JOptionPane.showInputDialog(null, "Ingrese la cantidad de recurso que quere pedir prestado", "Solicitud", JOptionPane.QUESTION_MESSAGE);
+
+                        if (cantS == null) {
+                            return;
+                        }
+                        cantS = cantS.trim();
+                        if (cantS.isEmpty()) {
+                            JOptionPane.showMessageDialog(null, "La cantidad no puede estar vacía", "Error", JOptionPane.ERROR_MESSAGE);
+                            invalid = false;
+                            continue;
+                        }
+
+                        try {
+                            cant = Integer.parseInt(cantS);
+
+                            if (cant <= 0) {
+                                JOptionPane.showMessageDialog(null, "La cantidad debe de ser mayor a 0", "Error", JOptionPane.ERROR_MESSAGE);
+                                invalid = false;
+                            } else if (cant > stockDisponible) {
+                                JOptionPane.showMessageDialog(null, "La cantidad solicitada excede el stock disponible (" + stockDisponible + ")", "Error", JOptionPane.ERROR_MESSAGE);
+                                invalid = false;
+                            } else {
+                                invalid = true;
+                            }
+                        } catch (NumberFormatException ex) {
+                            JOptionPane.showMessageDialog(null, "La cantidad debe de ser numérica", "Error", JOptionPane.ERROR_MESSAGE);
+                            invalid = false;
+                        }
+
+                    } while (!invalid);
+
+                    String msg = JOptionPane.showInputDialog(null, "Ingrese un mensaje detallado de su solicitud, puede estar vacío", "Solicitud", JOptionPane.QUESTION_MESSAGE);
+                    if (msg == null) {
+                        return;
+                    }
+
+                    String[] prioridades = {"BAJA", "MEDIA", "ALTA", "URGENTE"};
+                    String prioridad = null;
+                    Object seleccion = JOptionPane.showInputDialog(
+                            null,
+                            "Seleccione la prioridad:",
+                            "Prioridad",
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            prioridades,
+                            prioridades[0] // valor por defecto
+                    );
+
+                    if (seleccion != null) {
+                        prioridad = seleccion.toString();
+                    }
+
+                    JOptionPane.showMessageDialog(null, "Ingrese la fecha que necesitará este producto");
+                    JDateChooser jdc = new JDateChooser();
+                    jdc.setDateFormatString("dd/MM/yyyy");
+                    javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout(8, 8));
+                    panel.add(new javax.swing.JLabel("Seleccione la fecha de la solicitud:"), java.awt.BorderLayout.NORTH);
+                    panel.add(jdc, java.awt.BorderLayout.CENTER);
+                    Date fecha = null;
+                    boolean opValid = true;
+                    do {
+                        int opcion = JOptionPane.showConfirmDialog(
+                                null,
+                                panel,
+                                "Fecha de solicitud",
+                                JOptionPane.OK_CANCEL_OPTION,
+                                JOptionPane.QUESTION_MESSAGE
+                        );
+
+                        if (opcion == JOptionPane.CANCEL_OPTION || opcion == JOptionPane.CLOSED_OPTION) {
+                            return; // cancelado
+                        }
+
+                        if (opcion == JOptionPane.OK_OPTION) {
+                            fecha = jdc.getDate();
+                            if (fecha == null) {
+                                JOptionPane.showMessageDialog(null, "No seleccionó una fecha.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                                opValid = false;
+                            } else {
+                                opValid = true;
+                            }
+                        }
+                    } while (!opValid);
+
+                    producto.solicitarProducto(idRol, idUsuario, prioridad, cantS, toSqlDate(fecha), cant);
+
+                }
+            }
+        }
+        );
+    }
+
+    // java.util.Date a java.sql.Date
+    private java.sql.Date toSqlDate(java.util.Date d) {
+        if (d == null) {
+            return null;
+        }
+        return new java.sql.Date(d.getTime());
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
