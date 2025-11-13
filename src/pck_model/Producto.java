@@ -1,7 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
+
 package pck_model;
 
 import java.security.SecureRandom;
@@ -12,10 +10,7 @@ import java.util.Random;
 import javax.swing.JOptionPane;
 import pck_connection.DbConnection;
 
-/**
- *
- * @author dieca
- */
+
 public class Producto {
 
     private static final int UMBRAL_BAJO_STOCK = 2;

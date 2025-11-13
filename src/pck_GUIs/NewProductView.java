@@ -1,3 +1,4 @@
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
 package pck_GUIs;
 
 import java.awt.Color;
@@ -7,10 +8,6 @@ import javax.swing.JOptionPane;
 import pck_model.Producto;
 import pck_model.Usuario;
 
-/**
- *
- * @author dieca
- */
 public class NewProductView extends javax.swing.JFrame {
 
     private int mouseinX, mouseinY;

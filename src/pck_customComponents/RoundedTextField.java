@@ -1,7 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
 package pck_customComponents;
 
 import java.awt.BasicStroke;
@@ -49,14 +46,12 @@ public class RoundedTextField extends JTextField {
     }
 
     private void initSafe() {
-        setOpaque(false);            // lo pintamos nosotros
-        setBorder(null);             // evitamos el borde swing por defecto
+        setOpaque(false);            
+        setBorder(null);             
         setMargin(new Insets(0, 0, 0, 0));
-        // Si quisieras lógica especial solo en runtime:
-        // if (!java.beans.Beans.isDesignTime()) { ... }
+        
     }
 
-    // -------- Propiedades (get/set) --------
     public int getCornerRadius() {
         return cornerRadius;
     }
@@ -132,7 +127,6 @@ public class RoundedTextField extends JTextField {
         repaint();
     }
 
-    // Para que el texto empiece después del padding
     @Override
     public Insets getInsets() {
         Insets i = super.getInsets();
@@ -144,7 +138,6 @@ public class RoundedTextField extends JTextField {
         );
     }
 
-    // Pintamos fondo redondeado
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -155,14 +148,11 @@ public class RoundedTextField extends JTextField {
             int h = getHeight();
             int arc = cornerRadius * 2;
 
-            // Fondo
             g2.setColor(backgroundColor);
             g2.fillRoundRect(0, 0, w - 1, h - 1, arc, arc);
 
-            // Llamamos al pintado estándar del texto
             super.paintComponent(g);
 
-            // Placeholder
             if (shouldPaintPlaceholder()) {
                 FontMetrics fm = g2.getFontMetrics(getFont());
                 int textY = (h - fm.getHeight()) / 2 + fm.getAscent();
@@ -176,7 +166,6 @@ public class RoundedTextField extends JTextField {
         }
     }
 
-    // Pintamos borde (cambia de color con foco)
     @Override
     protected void paintBorder(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

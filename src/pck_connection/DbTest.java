@@ -1,7 +1,7 @@
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
 package pck_connection;
 
 import java.sql.Connection;
-
 
 public class DbTest {
 

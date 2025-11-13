@@ -1,3 +1,4 @@
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
 package pck_GUIs;
 
 import java.awt.Color;
@@ -11,10 +12,6 @@ import pck_model.Categoria;
 import pck_model.Producto;
 import pck_model.Usuario;
 
-/**
- *
- * @author dieca
- */
 public class NewCategoryView extends javax.swing.JFrame {
 
     private int mouseinX, mouseinY;

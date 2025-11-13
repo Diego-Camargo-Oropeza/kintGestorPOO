@@ -1,7 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
 package pck_customComponents;
 
 import java.awt.BasicStroke;
@@ -31,7 +28,6 @@ public class RoundedTextArea extends JTextArea {
     private Insets contentInsets = new Insets(8, 12, 8, 12);
     private boolean showPlaceholderWhenFocused = false;
 
-    // ==== Constructores (necesario el no-args para GUI Builder) ====
     public RoundedTextArea() {
         super();
         initSafe();
@@ -43,13 +39,12 @@ public class RoundedTextArea extends JTextArea {
     }
 
     private void initSafe() {
-        setOpaque(false);            // lo pintamos nosotros
-        setBorder(null);             // sin borde swing
+        setOpaque(false);            
+        setBorder(null);             
         setMargin(new Insets(0, 0, 0, 0));
-        setLineWrap(true);           // típico en textareas modernas
+        setLineWrap(true);           
         setWrapStyleWord(true);
 
-        // Re-pintar cuando cambia el foco (borde y placeholder)
         addFocusListener(new java.awt.event.FocusAdapter() {
             @Override
             public void focusGained(java.awt.event.FocusEvent e) {
@@ -63,7 +58,6 @@ public class RoundedTextArea extends JTextArea {
         });
     }
 
-    // -------- Propiedades (get/set) --------
     public int getCornerRadius() {
         return cornerRadius;
     }
@@ -139,7 +133,6 @@ public class RoundedTextArea extends JTextArea {
         repaint();
     }
 
-    // Para que el texto empiece después del padding
     @Override
     public Insets getInsets() {
         Insets i = super.getInsets();
@@ -151,7 +144,6 @@ public class RoundedTextArea extends JTextArea {
         );
     }
 
-    // Fondo redondeado + placeholder
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -162,17 +154,14 @@ public class RoundedTextArea extends JTextArea {
             int h = getHeight();
             int arc = cornerRadius * 2;
 
-            // Fondo
             g2.setColor(backgroundColor);
             g2.fillRoundRect(0, 0, w - 1, h - 1, arc, arc);
         } finally {
             g2.dispose();
         }
 
-        // Texto/selección/caret
         super.paintComponent(g);
 
-        // Placeholder (arriba-izquierda, respeta padding; soporta saltos de línea)
         if (shouldPaintPlaceholder()) {
             Graphics2D g2p = (Graphics2D) g.create();
             try {
@@ -183,12 +172,12 @@ public class RoundedTextArea extends JTextArea {
                 int x = contentInsets.left + 1;
                 int y = contentInsets.top + fm.getAscent();
 
-                String[] lines = placeholder.split("\\R"); // soporta \n
+                String[] lines = placeholder.split("\\R");
                 for (String line : lines) {
                     g2p.drawString(line, x, y);
                     y += fm.getHeight();
                     if (y > getHeight() - contentInsets.bottom) {
-                        break; // evita salir del control
+                        break; 
                     }
                 }
             } finally {
@@ -197,7 +186,6 @@ public class RoundedTextArea extends JTextArea {
         }
     }
 
-    // Borde redondeado (cambia con foco)
     @Override
     protected void paintBorder(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

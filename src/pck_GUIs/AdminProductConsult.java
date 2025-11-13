@@ -1,3 +1,5 @@
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
+
 package pck_GUIs;
 
 import java.awt.Color;
@@ -421,7 +423,6 @@ public class AdminProductConsult extends javax.swing.JFrame {
 
     private void btn_editarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_editarActionPerformed
         new EditProductView(idProducto, idUsuario, nombre).setVisible(true);
-        this.dispose();
     }//GEN-LAST:event_btn_editarActionPerformed
 
     private void btn_eliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_eliminarActionPerformed

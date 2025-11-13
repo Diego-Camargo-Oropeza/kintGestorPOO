@@ -1,3 +1,4 @@
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
 package pck_GUIs;
 
 import java.awt.Color;
@@ -519,7 +520,7 @@ public class UsersView extends javax.swing.JFrame {
                         return;
                     } else {
                         usuario.eliminarUsuario(idUsuario);
-                        JOptionPane.showMessageDialog(rootPane,"Usuario eliminado exitosamente");
+                        JOptionPane.showMessageDialog(rootPane, "Usuario eliminado exitosamente");
                     }
                 }
             }

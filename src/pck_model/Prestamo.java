@@ -1,7 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
+
 package pck_model;
 
 import javax.swing.table.DefaultTableModel;
@@ -9,10 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import pck_connection.DbConnection;
 
-/**
- *
- * @author dieca
- */
+
 public class Prestamo {
 
     private DefaultTableModel dtm;

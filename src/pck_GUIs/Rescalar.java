@@ -1,3 +1,5 @@
+
+/*Autores : CAMARGO OROPEZA DIEGO, LICONA IBARRA DIEGO ALEJANDRO Y VILLEGAS TURRUBIARTES MELINNA */
 package pck_GUIs;
 
 import javax.imageio.ImageIO;
@@ -13,7 +15,9 @@ public class Rescalar {
         // Asegúrate de llamar a esto cuando label ya tenga tamaño (>0)
         int w = label.getWidth();
         int h = label.getHeight();
-        if (w <= 0 || h <= 0) return;
+        if (w <= 0 || h <= 0) {
+            return;
+        }
 
         try {
             URL url = getClass().getResource(rutaImg);
