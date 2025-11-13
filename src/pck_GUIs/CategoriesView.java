@@ -2,6 +2,8 @@ package pck_GUIs;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
@@ -71,6 +73,7 @@ public class CategoriesView extends javax.swing.JFrame {
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
         ocultarBotonesSegunRol();
         construirTablaCategorias();
+        configurarEvento();
 
     }
 
@@ -504,6 +507,21 @@ public class CategoriesView extends javax.swing.JFrame {
             }
         }
         return false;
+    }
+    
+    private void configurarEvento(){
+         jtable_categorias.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int rowSelected;
+                // Comprobar si es un doble clic
+                if (e.getClickCount() == 2) {
+                    rowSelected = jtable_categorias.getSelectedRow();
+                    int id = Integer.parseInt(jtable_categorias.getValueAt(rowSelected, 0).toString());
+                    new EditCategoryView(id, nombre, idUsuario).setVisible(true);
+                }
+            }
+        });
     }
 
 

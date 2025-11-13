@@ -7,6 +7,9 @@ import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import pck_model.Categoria;
+import pck_model.Producto;
+import pck_model.Usuario;
 
 /**
  *
@@ -16,12 +19,24 @@ public class EditCategoryView extends javax.swing.JFrame {
 
     int mouseinX, mouseinY;
     private Rescalar escalar = new Rescalar();
+    private int idUsuario;
+    private int idRol;
+    private Usuario usuario;
+    private Categoria categoria;
+    private String nombre;
+    private int idCategoria;
 
     /**
      * Creates new form login
      */
-    public EditCategoryView() {
+    public EditCategoryView(int idCategoria, String nombre, int idUsuario) {
         initComponents();
+        usuario = new Usuario();
+        categoria = new Categoria();
+        this.nombre = nombre;
+        this.idUsuario = idUsuario;
+        this.idCategoria = idCategoria;
+        this.idRol = Integer.parseInt(usuario.getUserDataById(idUsuario).get(1).toString());
         this.btn_reportes.setVisible(false);
         setLocationRelativeTo(null);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -44,7 +59,8 @@ public class EditCategoryView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
-
+        lbl_nameholder.setText(nombre);
+        llenarFormulario(idCategoria);
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
 
     }
@@ -381,25 +397,26 @@ public class EditCategoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
         this.dispose();
-        new DashboardView("", 1).setVisible(true);
+        new DashboardView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
         this.dispose();
-        new InventoryView("", 1).setVisible(true);
+        new InventoryView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-       
+
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-       
+        this.dispose();
+        new UsersView(nombre, idUsuario).setVisible(true);
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -441,19 +458,51 @@ public class EditCategoryView extends javax.swing.JFrame {
     }//GEN-LAST:event_lbl_configuracionMouseExited
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-       
+
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_editarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_editarActionPerformed
+        validarEditarCategoria();
     }//GEN-LAST:event_btn_editarActionPerformed
 
-  
+    private void validarEditarCategoria() {
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
+        String nombre;
+        String descripcion;
+        int res;
+        boolean valido = true;
 
+        nombre = tf_nombre.getText();
+        if (nombre.trim().isBlank() || nombre.trim().isBlank() || nombre.matches("^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ-]*$")) {
+            JOptionPane.showMessageDialog(this, "Este campo no debe de contener caracteres especiales como diagonales, virgulillas etc.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            valido = false;
+            tf_nombre.requestFocus();
+        }
+
+        descripcion = ta_descripcion.getText();
+
+        if (descripcion.trim().isBlank() || descripcion.trim().isBlank() || descripcion.matches("^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ-]*$")) {
+            JOptionPane.showMessageDialog(this, "La descripción no debe de contener caracteres especiales como diagonales, virgulillas etc.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            valido = false;
+            tf_nombre.requestFocus();
+        }
+
+        if (valido) {
+            res = categoria.actualizarCategoria(idCategoria, nombre, descripcion);
+            if (res > 0) {
+                JOptionPane.showMessageDialog(this, "Categoría editada exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+
+            } else {
+                JOptionPane.showMessageDialog(this, "Algo salió mal...", "Error", JOptionPane.ERROR_MESSAGE);
+
+            }
+
+        }
+    }
+
+    private void llenarFormulario(int idCategoria) {
+        tf_nombre.setText(categoria.getCategoriaById(idCategoria).get(0).toString());
+        ta_descripcion.setText(categoria.getCategoriaById(idCategoria).get(1).toString());
     }
 
 

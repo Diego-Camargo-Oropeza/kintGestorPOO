@@ -8,7 +8,6 @@ import javax.swing.JOptionPane;
 import pck_model.Prestamo;
 import pck_model.Usuario;
 
-
 /**
  *
  * @author dieca
@@ -56,7 +55,7 @@ public class RequestsView extends javax.swing.JFrame {
         };
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
-
+        construirTabla();
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
 
     }
@@ -371,16 +370,16 @@ public class RequestsView extends javax.swing.JFrame {
     }//GEN-LAST:event_pan_cabeceraMousePressed
 
     private void btn_reportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_reportesActionPerformed
-        
+
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView("", 1).setVisible(true);
+        new DashboardView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView("", 1).setVisible(true);
+        new InventoryView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
@@ -389,7 +388,8 @@ public class RequestsView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed
-       
+        new UsersView(nombre, idUsuario).setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btn_usuariosActionPerformed
 
     private void btn_ayudaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ayudaActionPerformed
@@ -432,7 +432,7 @@ public class RequestsView extends javax.swing.JFrame {
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
 
-        
+
     }//GEN-LAST:event_formWindowActivated
 
     private void lbl_logoutMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lbl_logoutMouseClicked
@@ -446,6 +446,10 @@ public class RequestsView extends javax.swing.JFrame {
             return;
         }
     }//GEN-LAST:event_lbl_logoutMouseClicked
+
+    private void construirTabla() {
+        jtable_solicitudes.setModel(prestamo.construirTablaDashboard(idUsuario, idRol));
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

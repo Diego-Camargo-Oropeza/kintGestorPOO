@@ -48,16 +48,19 @@ public class Producto {
 
     private final String UPDATE_STOCK = "UPDATE producto SET stock = ? WHERE id_producto = ?";
     private final String CREATE_REQUEST = "INSERT INTO solicitud"
-            + " (id_solicitud, id_usuario, folio, estado, prioridad, comentarios, fecha_solicitud)"
-            + " VALUES (?,?,?,?,?,?,?)";
+            + "(id_usuario, folio, estado, prioridad, comentarios, fecha_solicitud)"
+            + " VALUES (?,?,?,?,?,?)";
 
-    public int solicitarProducto(int id_producto, int id_usuario, String prioridad, String comentarios, Date fecha_solicitud, int stockNuevo) {
+    private final String CREATE_DETAIL = "INSERT INTO detalle "
+            + " (id_solicitud, id_producto, cantidad)"
+            + " VALUES (?,?,?)";
 
-        String folio = this.generarFolio(8);
+    public int solicitarProducto(int id_producto, int id_usuario, String prioridad, String comentarios, Date fecha_solicitud, int stock_nuevo, String folio, int cantidad_pedida) {
 
         Connection cnx = null;
         PreparedStatement psUpdate = null;
         PreparedStatement psInsert = null;
+        PreparedStatement psDetail = null;
         int resStock = 0;
         int resSolicitud = 0;
 
@@ -65,7 +68,7 @@ public class Producto {
         try {
             cnx = DbConnection.getConnection();
             psUpdate = cnx.prepareStatement(UPDATE_STOCK);
-            psUpdate.setInt(1, stockNuevo);
+            psUpdate.setInt(1, stock_nuevo);
             psUpdate.setInt(2, id_producto);
             resStock = psUpdate.executeUpdate();
         } catch (SQLException e) {
@@ -87,30 +90,67 @@ public class Producto {
                 e.printStackTrace();
             }
         }
+        int id_solicitud = 0;
         //BLOQUE DE INSERCION
         if (resStock > 0) {
+            ResultSet rs = null;
             try {
                 cnx = DbConnection.getConnection();
-                psInsert = cnx.prepareStatement(CREATE_REQUEST);
-                psInsert.setInt(1, id_producto);
-                psInsert.setInt(2, id_usuario);
-                psInsert.setString(3, folio);
-                psInsert.setString(4, "ENVIADA");
-                psInsert.setString(5, prioridad);
-                psInsert.setString(6, comentarios);
-                psInsert.setDate(7, fecha_solicitud);
+                psInsert = cnx.prepareStatement(CREATE_REQUEST, Statement.RETURN_GENERATED_KEYS);
+                psInsert.setInt(1, id_usuario);
+                psInsert.setString(2, folio);
+                psInsert.setString(3, "ENVIADA");
+                psInsert.setString(4, prioridad);
+                psInsert.setString(5, comentarios);
+                psInsert.setDate(6, fecha_solicitud);
                 resSolicitud = psInsert.executeUpdate();
+                rs = psInsert.getGeneratedKeys();
+                if (rs.next()) {
+                    id_solicitud = rs.getInt(1);
+                }
+
             } catch (SQLIntegrityConstraintViolationException e) {
-                JOptionPane.showMessageDialog(null, "Se ha generado un folio duplicado, intente de nuevo", "Mala Suerte...", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(null, "Se genero un Folio duplicado...", "Mala suerte", JOptionPane.WARNING_MESSAGE);
             } catch (SQLException e) {
                 e.printStackTrace();
             }
-
         } else {
             JOptionPane.showMessageDialog(null, "Ocurrio algo al intentar actualizar el inventario");
         }
 
-        return resSolicitud;
+        //BLOQUE DE CONSTRUCCION DE DETALLE
+        int resDetalle = 0;
+        if (resSolicitud > 0) {
+
+            try {
+                cnx = DbConnection.getConnection();
+                psDetail = cnx.prepareStatement(CREATE_DETAIL);
+                psDetail.setInt(1, id_solicitud);
+                psDetail.setInt(2, id_producto);
+                psDetail.setInt(3, cantidad_pedida);
+                resDetalle = psDetail.executeUpdate();
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            } finally {
+                try {
+                    if (psUpdate != null) {
+                        psUpdate.close();
+                    }
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+                try {
+                    if (cnx != null) {
+                        cnx.close();
+                    }
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        return resDetalle;
     }
 
     public boolean deleteProducto(int id) {
@@ -854,20 +894,6 @@ public class Producto {
 
         return dtm;
 
-    }
-
-    private String generarFolio(int longitud) {
-        // Caracteres permitidos
-        final String CARACTERES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        // Usar SecureRandom es la mejor práctica para IDs
-        final Random random = new SecureRandom();
-        StringBuilder sb = new StringBuilder(longitud);
-
-        for (int i = 0; i < longitud; i++) {
-            sb.append(CARACTERES.charAt(random.nextInt(CARACTERES.length())));
-        }
-
-        return "FOL-" + sb.toString();
     }
 
 }

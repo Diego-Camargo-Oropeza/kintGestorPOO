@@ -391,17 +391,18 @@ public class UsersView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_reportesActionPerformed
 
     private void btn_dashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_dashboardActionPerformed
-        new DashboardView("", 1).setVisible(true);
+        new DashboardView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_dashboardActionPerformed
 
     private void btn_inventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_inventarioActionPerformed
-        new InventoryView("", 1).setVisible(true);
+        new InventoryView(nombre, idUsuario).setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btn_inventarioActionPerformed
 
     private void btn_solicitudesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_solicitudesActionPerformed
-
+        new RequestsView(nombre, idUsuario).setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btn_solicitudesActionPerformed
 
     private void btn_usuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_usuariosActionPerformed

@@ -6,6 +6,7 @@ package pck_model;
 
 import javax.swing.table.DefaultTableModel;
 import java.sql.*;
+import java.util.ArrayList;
 import pck_connection.DbConnection;
 
 /**
@@ -31,6 +32,63 @@ public class Prestamo {
             + "JOIN producto p  ON p.id_producto  = d.id_producto "
             + "WHERE s.id_usuario = ? "
             + "ORDER BY s.fecha_solicitud DESC, s.id_solicitud DESC";
+
+    private static final String USER_BORROWS_DETAIL = "SELECT\n"
+            + "    u.nombre AS nombre_usuario,\n"
+            + "    p.nombre AS producto_solicitado,\n"
+            + "    ds.cantidad,\n"
+            + "    s.fecha_solicitud\n"
+            + "FROM\n"
+            + "    usuario AS u\n"
+            + "JOIN\n"
+            + "    solicitud AS s ON u.id_usuario = s.id_usuario\n"
+            + "JOIN\n"
+            + "    detalle AS ds ON s.id_solicitud = ds.id_solicitud\n"
+            + "JOIN\n"
+            + "    producto AS p ON ds.id_producto = p.id_producto\n"
+            + "WHERE\n"
+            + "    s.id_solicitud = ?";
+
+    private static final String APPROVE_DISSAPROVE = "UPDATE solicitud SET estado = ? WHERE id_solicitud = ?";
+
+    private boolean actualizarEstado(int id_solicidud, String estado) {
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        int res = 0;
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(APPROVE_DISSAPROVE);
+            ps.setString(1, estado);
+            ps.setInt(2, id_solicidud);
+            res = ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return res > 0;
+    }
+
+    private ArrayList<Object> getDatosSolicitud(int id_solicitud) {
+        ArrayList<Object> datos = new ArrayList<>();
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(USER_BORROWS_DETAIL);
+            ps.setInt(1, id_solicitud);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                datos.add(rs.getString("nombre_usuario"));
+                datos.add(rs.getString("producto_solicitado"));
+                datos.add(rs.getString("ds.cantidad"));
+                datos.add(rs.getDate("fecha_solicitud"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return datos;
+    }
 
     private DefaultTableModel setTitulosDashboard() {
         dtm = new DefaultTableModel() {

@@ -6,6 +6,7 @@ package pck_model;
 
 import javax.swing.table.DefaultTableModel;
 import java.sql.*;
+import java.util.ArrayList;
 import pck_connection.DbConnection;
 
 /**
@@ -17,6 +18,49 @@ public class Categoria {
     private DefaultTableModel dtm;
     private static final String SELECT_CATEGORIES = "SELECT * FROM categoria";
     private static final String INSERT_CATEGORY = "INSERT INTO categoria (nombre, descripcion) VALUES (?,?)";
+    private static final String UPDATE_CATEGORY = "UPDATE categoria SET nombre = ?, descripcion = ? WHERE id_categoria = ?";
+
+    public int actualizarCategoria(int id_categoria, String nombre, String descripcion) {
+        Connection cnx;
+        PreparedStatement ps = null;
+        int res = 0;
+
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(UPDATE_CATEGORY);
+            ps.setString(1, nombre);
+            ps.setString(2, descripcion);
+            ps.setInt(3, id_categoria);
+            res = ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return res;
+    }
+
+    public ArrayList<Object> getCategoriaById(int id_categoria) {
+        final String SELECT_CATEGORIES_BY_ID = SELECT_CATEGORIES + " WHERE id_categoria = ?";
+        ArrayList<Object> categoriaDatos = new ArrayList<>();
+        Connection cnx;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(SELECT_CATEGORIES_BY_ID);
+            ps.setInt(1, id_categoria);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                categoriaDatos.add(rs.getString("nombre"));
+                categoriaDatos.add(rs.getString("descripcion"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return categoriaDatos;
+    }
 
     public int insertarCategoria(String nombre, String descripcion) {
 

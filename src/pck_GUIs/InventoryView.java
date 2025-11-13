@@ -4,8 +4,10 @@ import com.toedter.calendar.JDateChooser;
 import java.awt.Color;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.Date;
+import java.util.Random;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import pck_model.Producto;
@@ -818,6 +820,8 @@ public class InventoryView extends javax.swing.JFrame {
             @Override
             public void mouseClicked(MouseEvent e) {
                 int rowSelected;
+                int stockResultante;
+                String folio = generarFolio(8);
                 if (e.getClickCount() == 2) {
                     rowSelected = jtable_productos.getSelectedRow();
                     if (rowSelected < 0) {
@@ -827,7 +831,7 @@ public class InventoryView extends javax.swing.JFrame {
                     int id = Integer.parseInt(jtable_productos.getValueAt(rowSelected, 0).toString());
                     String cantS;
                     int cant;
-                    int stockDisponible = producto.getSotckById(id);
+                    int stockDisponible = Integer.parseInt(jtable_productos.getValueAt(rowSelected, 7).toString());
 
                     boolean invalid = false;
                     do {
@@ -862,6 +866,8 @@ public class InventoryView extends javax.swing.JFrame {
                         }
 
                     } while (!invalid);
+
+                    stockResultante = stockDisponible - cant;
 
                     String msg = JOptionPane.showInputDialog(null, "Ingrese un mensaje detallado de su solicitud, puede estar vacío", "Solicitud", JOptionPane.QUESTION_MESSAGE);
                     if (msg == null) {
@@ -916,12 +922,28 @@ public class InventoryView extends javax.swing.JFrame {
                         }
                     } while (!opValid);
 
-                    producto.solicitarProducto(idRol, idUsuario, prioridad, cantS, toSqlDate(fecha), cant);
+                    producto.solicitarProducto(id, idUsuario, prioridad, msg, toSqlDate(fecha), stockResultante, folio, cant);
+                    JOptionPane.showMessageDialog(rootPane, "Solicitud creada con éxito, quede pendiente de la aprovación, folio\n"
+                            + folio, "Exito al solicitar", JOptionPane.INFORMATION_MESSAGE);
 
                 }
             }
         }
         );
+    }
+
+    private String generarFolio(int longitud) {
+        // Caracteres permitidos
+        final String CARACTERES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        // Usar SecureRandom es la mejor práctica para IDs
+        final Random random = new SecureRandom();
+        StringBuilder sb = new StringBuilder(longitud);
+
+        for (int i = 0; i < longitud; i++) {
+            sb.append(CARACTERES.charAt(random.nextInt(CARACTERES.length())));
+        }
+
+        return "FOL-" + sb.toString();
     }
 
     // java.util.Date a java.sql.Date
