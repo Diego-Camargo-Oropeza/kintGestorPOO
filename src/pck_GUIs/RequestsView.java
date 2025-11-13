@@ -2,6 +2,8 @@ package pck_GUIs;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
@@ -53,11 +55,12 @@ public class RequestsView extends javax.swing.JFrame {
                 }
             }
         };
+        lbl_nameholder.setText(nombre);
         imgKintLogo.addComponentListener(resizeListener);
         lbl_userSVG.addComponentListener(resizeListener);
         construirTabla();
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
-
+        configurarEvento();
     }
 
     /**
@@ -432,6 +435,7 @@ public class RequestsView extends javax.swing.JFrame {
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
 
+        construirTabla();
 
     }//GEN-LAST:event_formWindowActivated
 
@@ -449,6 +453,23 @@ public class RequestsView extends javax.swing.JFrame {
 
     private void construirTabla() {
         jtable_solicitudes.setModel(prestamo.construirTablaDashboard(idUsuario, idRol));
+    }
+
+    private void configurarEvento() {
+
+        jtable_solicitudes.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int rowSelected;
+                // Comprobar si es un doble clic
+                if (e.getClickCount() == 2) {
+                    rowSelected = jtable_solicitudes.getSelectedRow();
+                    int id = Integer.parseInt(jtable_solicitudes.getValueAt(rowSelected, 0).toString());
+                    new ApproveDissaproveView(id, nombre, idUsuario).setVisible(true);
+                }
+            }
+        });
+
     }
 
 

@@ -2,6 +2,8 @@ package pck_GUIs;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
@@ -58,6 +60,7 @@ public class UsersView extends javax.swing.JFrame {
         lbl_userSVG.addComponentListener(resizeListener);
         ocultarBotonesSegunRol();
         construirTablaUsuarios();
+        configurarEvento();
         lbl_nameholder.setText(nombre);
 
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
@@ -498,6 +501,31 @@ public class UsersView extends javax.swing.JFrame {
         }
     }
 
+    private void configurarEvento() {
+
+        jtable_usuarios.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int rowSelected;
+                // Comprobar si es un doble clic
+                if (e.getClickCount() == 2) {
+                    rowSelected = jtable_usuarios.getSelectedRow();
+                    int id = Integer.parseInt(jtable_usuarios.getValueAt(rowSelected, 0).toString());
+                    JOptionPane.showMessageDialog(rootPane, "Ha seleccionado el usuario\n'"
+                            + jtable_usuarios.getValueAt(rowSelected, 1) + "'", "Eliminar usuario", JOptionPane.INFORMATION_MESSAGE);
+                    int res = JOptionPane.showConfirmDialog(rootPane, "¿De verdad desea eliminar este usuario?", "Eliminar usuario", JOptionPane.YES_NO_CANCEL_OPTION);
+                    if (res == JOptionPane.NO_OPTION || res == JOptionPane.CLOSED_OPTION) {
+                        JOptionPane.showMessageDialog(rootPane, "Operacion cancelada");
+                        return;
+                    } else {
+                        usuario.eliminarUsuario(idUsuario);
+                        JOptionPane.showMessageDialog(rootPane,"Usuario eliminado exitosamente");
+                    }
+                }
+            }
+        });
+
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private pck_customComponents.CustomButton btn_ayuda;

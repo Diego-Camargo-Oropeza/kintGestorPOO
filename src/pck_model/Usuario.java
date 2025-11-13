@@ -17,7 +17,27 @@ public class Usuario {
     private final String INSERT_USUARIO = "INSERT INTO usuario (id_rol, nombre, correo, contrasena_hash, activo, tarea, fecha_nacimiento) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-   
+    private final String DELETE_USER = "DELETE FROM usuario WHERE id_usuario = ?";
+
+    public boolean eliminarUsuario(int id_usuario) {
+        Connection cnx = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        int res = 0;
+
+        try {
+            cnx = DbConnection.getConnection();
+            ps = cnx.prepareStatement(DELETE_USER);
+            ps.setInt(1, id_usuario);
+            res = ps.executeUpdate();
+        } catch (SQLIntegrityConstraintViolationException e) {
+            JOptionPane.showMessageDialog(null, "Este usuario esta siendo referenciado por un prestamo, por favor rectifique", "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return res > 0;
+    }
 
     public DefaultTableModel setTitulosUsuariosView() {
         dtm = new DefaultTableModel() {

@@ -7,6 +7,7 @@ import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import pck_model.Prestamo;
 import pck_model.Producto;
 import pck_model.Usuario;
 
@@ -21,17 +22,21 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
     private String nombre;
     private int idUsuario;
     private final Producto producto;
+    private final Prestamo prestamo;
+    private int idSolicitud;
 
     /**
      * Creates new form login
      */
-    public ApproveDissaproveView(int idProducto, String nombre, int idUsuario) {
+    public ApproveDissaproveView(int idSolicitud, String nombre, int idUsuario) {
         initComponents();
+        prestamo = new Prestamo();
         producto = new Producto();
-        this.idProducto = idProducto;
+        this.idSolicitud = idSolicitud;
         this.idUsuario = idUsuario;
         setLocationRelativeTo(null);
         setIconImage(new ImageIcon(getClass().getResource("/pck_img/favicon.png")).getImage());
+        llenarPanel();
     }
 
     /**
@@ -46,6 +51,7 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
         pan_bg = new javax.swing.JPanel();
         pan_cabecera = new javax.swing.JPanel();
         lbl_exit = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
         lbl_nameholder = new javax.swing.JLabel();
         lbl_userSVG = new javax.swing.JLabel();
         btn_aprobar = new pck_customComponents.CustomButton();
@@ -54,10 +60,10 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
         lbl_fecha = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
         tf_producto = new pck_customComponents.RoundedTextField();
         jLabel6 = new javax.swing.JLabel();
         tf_cantidad = new pck_customComponents.RoundedTextField();
+        jLabel7 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("KINT - Dashboard");
@@ -108,6 +114,11 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
             }
         });
         pan_cabecera.add(lbl_exit, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 0, 40, 30));
+
+        jLabel5.setFont(new java.awt.Font("Nirmala UI", 1, 14)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel5.setText("Aprobar/Rechazar solicitud");
+        pan_cabecera.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 0, 230, 30));
 
         pan_bg.add(pan_cabecera, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 560, 30));
 
@@ -164,10 +175,7 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
         jLabel4.setText("Producto:");
         pan_bg.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, -1, -1));
 
-        jLabel5.setFont(new java.awt.Font("Nirmala UI", 1, 14)); // NOI18N
-        jLabel5.setText("Para:");
-        pan_bg.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 50, -1, -1));
-
+        tf_producto.setEditable(false);
         tf_producto.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 tf_productoActionPerformed(evt);
@@ -179,12 +187,17 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
         jLabel6.setText("Cantidad");
         pan_bg.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 160, -1, -1));
 
+        tf_cantidad.setEditable(false);
         tf_cantidad.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 tf_cantidadActionPerformed(evt);
             }
         });
         pan_bg.add(tf_cantidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 150, 140, -1));
+
+        jLabel7.setFont(new java.awt.Font("Nirmala UI", 1, 14)); // NOI18N
+        jLabel7.setText("Para:");
+        pan_bg.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 50, -1, -1));
 
         getContentPane().add(pan_bg, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 560, 360));
 
@@ -198,21 +211,11 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowActivated
 
     private void btn_eliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_eliminarActionPerformed
-        int res = JOptionPane.showConfirmDialog(this, "¿Desea eliminar este producto?\n '" + producto.getDatosById(idProducto).get(2).toString().toUpperCase() + "'", "Confirmación de eliminación", JOptionPane.YES_NO_OPTION);
-        if (res == JOptionPane.YES_OPTION) {
-            boolean borrado = producto.deleteProducto(idProducto);
-            if (borrado) {
-                JOptionPane.showMessageDialog(this, "El producto ha sido eliminado de la base de datos", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                this.dispose();
-                new InventoryView(nombre, idUsuario).setVisible(true);
-            } else {
-                JOptionPane.showMessageDialog(this, "Error al borrar...", "Error", JOptionPane.ERROR_MESSAGE);
-
-            }
-        } else if (res == JOptionPane.NO_OPTION) {
-            return;
-        } else if (res == JOptionPane.CLOSED_OPTION) {
-            return;
+        if (prestamo.actualizarEstado(idSolicitud, "RECHAZADA")) {
+            JOptionPane.showMessageDialog(this, "Solicitud rechazada exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al intentar rechazar...", "Error inesperado...", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btn_eliminarActionPerformed
 
@@ -229,8 +232,12 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_eliminarMouseEntered
 
     private void btn_aprobarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_aprobarActionPerformed
-        new EditProductView(idProducto, idUsuario, nombre).setVisible(true);
-        this.dispose();
+        if (prestamo.actualizarEstado(idSolicitud, "APROBADA")) {
+            JOptionPane.showMessageDialog(this, "Solicitud aprobada exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al intentar aprobar...", "Error inesperado...", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btn_aprobarActionPerformed
 
     private void pan_cabeceraMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pan_cabeceraMousePressed
@@ -276,7 +283,10 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
     }//GEN-LAST:event_tf_cantidadActionPerformed
 
     private void llenarPanel() {
-//        lbl_fecha.setText();
+        lbl_fecha.setText(prestamo.getDatosSolicitud(idSolicitud).get(3).toString());
+        lbl_solicitante.setText(prestamo.getDatosSolicitud(idSolicitud).get(0).toString());
+        tf_producto.setText(prestamo.getDatosSolicitud(idSolicitud).get(1).toString());
+        tf_cantidad.setText(prestamo.getDatosSolicitud(idSolicitud).get(2).toString());
     }
 
 
@@ -287,6 +297,7 @@ public class ApproveDissaproveView extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel lbl_exit;
     private javax.swing.JLabel lbl_fecha;
     private javax.swing.JLabel lbl_nameholder;

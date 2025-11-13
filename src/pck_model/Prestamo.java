@@ -51,7 +51,7 @@ public class Prestamo {
 
     private static final String APPROVE_DISSAPROVE = "UPDATE solicitud SET estado = ? WHERE id_solicitud = ?";
 
-    private boolean actualizarEstado(int id_solicidud, String estado) {
+    public boolean actualizarEstado(int id_solicidud, String estado) {
         Connection cnx = null;
         PreparedStatement ps = null;
         int res = 0;
@@ -67,7 +67,7 @@ public class Prestamo {
         return res > 0;
     }
 
-    private ArrayList<Object> getDatosSolicitud(int id_solicitud) {
+    public ArrayList<Object> getDatosSolicitud(int id_solicitud) {
         ArrayList<Object> datos = new ArrayList<>();
         Connection cnx = null;
         PreparedStatement ps = null;
@@ -79,9 +79,13 @@ public class Prestamo {
             ps.setInt(1, id_solicitud);
             rs = ps.executeQuery();
             if (rs.next()) {
+                //0
                 datos.add(rs.getString("nombre_usuario"));
+                //1
                 datos.add(rs.getString("producto_solicitado"));
-                datos.add(rs.getString("ds.cantidad"));
+                //2
+                datos.add(rs.getInt("ds.cantidad"));
+                //3
                 datos.add(rs.getDate("fecha_solicitud"));
             }
         } catch (SQLException e) {
